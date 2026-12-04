@@ -113,6 +113,22 @@
       70% { transform: scale(1.6); opacity: 0; }
       100% { transform: scale(0.95); opacity: 0; }
     }
+  
+    /* ===== Section hide/show ===== */
+    .sc-btn { font-size: calc(11px * var(--fs)); font-weight: 600; padding: 3px 9px; border-radius: 9px; white-space: nowrap; cursor: pointer; transition: .15s; line-height: 1.5; }
+    .sc-dark { background: rgba(255,255,255,.12); color: #e2f8f4; border: 1px solid rgba(255,255,255,.22); }
+    .sc-dark:hover { background: rgba(255,255,255,.22); }
+    .sc-light { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .sc-light:hover { background: #e2e8f0; }
+    .sc-collapsed > :not(:first-child) { display: none !important; }
+    .sc-collapsed > :first-child { margin-bottom: 0 !important; }
+    #lc-card.sc-collapsed > :not(:first-child), #lc-card.sc-collapsed #lc-ctrls { display: none !important; }
+    .sc-chip { font-size: calc(11px * var(--fs)); padding: 3px 10px; border-radius: 999px; border: 1px solid #99f6e4; background: #f0fdfa; color: #0f766e; font-weight: 600; cursor: pointer; transition: .15s; white-space: nowrap; }
+    .sc-chip.off { background: #f8fafc; color: #94a3b8; border-color: #e2e8f0; text-decoration: line-through; }
+    .sc-chip.sc-all { background: #134e4a; color: #fff; border-color: #134e4a; text-decoration: none; }
+    .pro-sw { width: 16px; height: 16px; border-radius: 50%; padding: 0 !important; border: 2px solid transparent !important; margin: 0 2px; }
+    .pro-sw.on { border-color: #fff !important; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+    #lc-pro select { cursor: pointer; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -283,7 +299,7 @@
             <span class="hidden sm:inline text-slate-400"><span id="lc-shop-lbl">ហាងទិញ</span> <b id="lc-buy" class="font-mono text-amber-300">-</b> / លក់ <b id="lc-sell" class="font-mono text-teal-200">-</b></span>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div id="lc-ctrls" class="flex flex-wrap items-center gap-2">
           <div class="lc-seg" title="ឯកតាតម្លៃ">
             <button type="button" data-unit="oz" onclick="lcSetUnit('oz')">អោន</button>
             <button type="button" data-unit="tael" onclick="lcSetUnit('tael')">តម្លឹង</button>
@@ -312,18 +328,66 @@
             <button type="button" data-mode="candle" onclick="lcSetMode('candle')">🕯 Candle</button>
             <button type="button" data-mode="area" onclick="lcSetMode('area')">⛰ Mountain</button>
           </div>
+          <button type="button" onclick="PRO.toggleBar()" class="text-[11px] font-semibold px-3 py-1.5 rounded-[10px] border border-white/15 bg-white/5 hover:bg-white/10 transition" title="លាក់/បង្ហាញ ឧបករណ៍ Pro">🧰 Pro</button>
           <button type="button" id="lc-live-btn" onclick="toggleLiveSimulation()" class="flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-[10px] border border-white/15 bg-white/5 hover:bg-white/10 transition">
             <span id="lc-live-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
             <span id="lc-live-txt">បើក Live</span>
           </button>
         </div>
       </div>
+      <div id="lc-pro" class="px-4 pb-2 flex flex-wrap items-center gap-2">
+        <div class="lc-seg" title="ឧបករណ៍គូរ (Drawing)">
+          <button type="button" data-tool="cursor" onclick="PRO.setTool('cursor')" title="ជ្រើសរើស / រំកិលគំនូរ">🖱 ជ្រើស</button>
+          <button type="button" data-tool="trend" onclick="PRO.setTool('trend')" title="បន្ទាត់ Trend (ចុច-អូស)">╱ Trend</button>
+          <button type="button" data-tool="ray" onclick="PRO.setTool('ray')" title="Ray បន្ទាត់បន្តទៅស្តាំ">➚ Ray</button>
+          <button type="button" data-tool="hline" onclick="PRO.setTool('hline')" title="បន្ទាត់ផ្ដេក (Support/Resistance)">━ H-Line</button>
+          <button type="button" data-tool="rect" onclick="PRO.setTool('rect')" title="ប្រអប់តំបន់ Zone">▭ Zone</button>
+          <button type="button" data-tool="fib" onclick="PRO.setTool('fib')" title="Fibonacci Retracement">Fib</button>
+          <button type="button" data-tool="measure" onclick="PRO.setTool('measure')" title="វាស់តម្លៃ / ពេលវេលា">📏 វាស់</button>
+          <button type="button" data-tool="pen" onclick="PRO.setTool('pen')" title="គូរដោយដៃ">✎ ប៊ិច</button>
+          <button type="button" data-tool="text" onclick="PRO.setTool('text')" title="ចំណាំអត្ថបទ">T</button>
+        </div>
+        <div class="lc-seg" title="ពណ៌">
+          <button type="button" class="pro-sw" data-pcol="#fbbf24" style="background:#fbbf24" onclick="PRO.setCol('#fbbf24')"></button>
+          <button type="button" class="pro-sw" data-pcol="#34d399" style="background:#34d399" onclick="PRO.setCol('#34d399')"></button>
+          <button type="button" class="pro-sw" data-pcol="#fb7185" style="background:#fb7185" onclick="PRO.setCol('#fb7185')"></button>
+          <button type="button" class="pro-sw" data-pcol="#60a5fa" style="background:#60a5fa" onclick="PRO.setCol('#60a5fa')"></button>
+          <button type="button" class="pro-sw" data-pcol="#c084fc" style="background:#c084fc" onclick="PRO.setCol('#c084fc')"></button>
+          <button type="button" class="pro-sw" data-pcol="#e2e8f0" style="background:#e2e8f0" onclick="PRO.setCol('#e2e8f0')"></button>
+          <button type="button" id="pro-mag" onclick="PRO.toggleMagnet()" title="Magnet: ជាប់ OHLC ជិតបំផុត">🧲</button>
+        </div>
+        <div class="lc-seg">
+          <button type="button" onclick="PRO.undo()" title="Undo (Ctrl+Z)">↶</button>
+          <button type="button" onclick="PRO.del()" title="លុបគំនូរដែលបានជ្រើស (Delete)">🗑 លុប</button>
+          <button type="button" onclick="PRO.clear()" title="លុបគំនូរទាំងអស់">⌫ ទាំងអស់</button>
+        </div>
+        <div class="lc-seg" title="Indicators">
+          <button type="button" data-ind="sma" onclick="PRO.toggleInd('sma')">SMA20</button>
+          <button type="button" data-ind="ema" onclick="PRO.toggleInd('ema')">EMA50</button>
+          <button type="button" data-ind="bb" onclick="PRO.toggleInd('bb')">BB</button>
+          <button type="button" data-ind="rsi" onclick="PRO.toggleInd('rsi')">RSI</button>
+          <button type="button" data-ind="sr" onclick="PRO.toggleInd('sr')">S/R</button>
+        </div>
+        <div class="lc-seg" title="Machine Learning ព្យាករណ៍ឡើង/ចុះ">
+          <button type="button" id="pro-ai-btn" onclick="PRO.toggleAI()">🤖 AI ព្យាករណ៍</button>
+          <select id="pro-h" onchange="PRO.setH(this.value)" class="bg-transparent text-[12px] text-slate-300 outline-none px-1"><option class="text-slate-900" value="5">5 ដើម</option><option class="text-slate-900" value="10">10 ដើម</option><option class="text-slate-900" value="20">20 ដើម</option><option class="text-slate-900" value="40">40 ដើម</option></select>
+        </div>
+        <button type="button" onclick="PRO.shot()" class="text-[12px] font-semibold px-3 py-1.5 rounded-[10px] border border-white/15 bg-white/5 hover:bg-white/10 transition" title="ថតរូបក្រាហ្វ">📷 Screenshot</button>
+      </div>
       <div id="lc-wrap" class="relative select-none">
         <canvas id="lc-canvas" class="absolute inset-0 w-full h-full" style="touch-action:pan-y;cursor:crosshair"></canvas>
         <span id="lc-dot" class="absolute left-0 top-0 pointer-events-none"><span class="absolute -left-1 -top-1 w-2 h-2 rounded-full bg-teal-300"></span><span class="pulse-dot absolute -left-1 -top-1 w-2 h-2 rounded-full bg-teal-300"></span></span>
         <div id="lc-tip" class="lc-glass absolute left-0 top-0 w-[200px] rounded-xl px-3 py-2.5 pointer-events-none opacity-0 text-white transition-opacity duration-100"></div>
       </div>
-      <div class="px-4 py-2 text-[10px] text-slate-500 border-t border-white/5">
+      <div id="lc-ai" class="hidden px-4 py-3 border-t border-white/5 text-[11px]">
+        <div class="flex flex-wrap items-start gap-x-4 gap-y-2">
+          <div id="ai-badge" class="px-3 py-1.5 rounded-xl font-bold text-sm border border-white/15">🤖 AI</div>
+          <div id="ai-main" class="space-y-0.5 min-w-[220px] flex-1"></div>
+          <div id="ai-sig" class="flex flex-wrap gap-1.5 max-w-full"></div>
+        </div>
+        <p class="text-[10px] text-slate-500 mt-2">⚠️ ម៉ូដែលស្ថិតិ (Logistic Regression + Pattern Matching) ដំណើរការក្នុង Browser លើដើមទៀនដែលមាន — ជាឧបករណ៍ជំនួយប៉ុណ្ណោះ មិនមែនការធានា ឬយោបល់វិនិយោគ។ ការព្យាករណ៍ទីផ្សារពិតពិបាកណាស់ ភាពត្រឹមត្រូវជាទូទៅមិនឆ្ងាយពី ~50–55%។</p>
+      </div>
+      <div id="lc-hint" class="px-4 py-2 text-[10px] text-slate-500 border-t border-white/5">
         ដាក់ mouse លើក្រាប (ឬប៉ះ) មើលតម្លៃ • 🔍 ពង្រីក/បង្រួម • អូសរំកិល • ជ្រើស ថ្ងៃ/ខែ/ឆ្នាំ ខាងលើដើម្បីមើលប្រវត្តិ • ផ្ទាំងកញ្ចក់ថ្លាអាចមើលទិន្នន័យខាងក្រោយបាន • ពេលវេលាតាមម៉ោងភ្នំពេញ (UTC+7)
       </div>
     </section>
@@ -366,6 +430,11 @@
         <span class="text-[11px] bg-tealbrand-800 text-teal-100 px-2.5 py-1 rounded-lg border border-teal-700">ជ្រើសរើសនៅ 27/11/2026</span>
       </div>
       <div class="p-5 space-y-4 bg-gradient-to-br from-teal-100/60 via-white to-amber-100/60">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-amber-100/60 border border-amber-300 rounded-xl px-3 py-2">
+          <span class="text-amber-900">📌 <b>សង្ខេបជាខ្មែរ (ជ្រើសរើសដោយដៃ 27/11/2026)</b> • មិនធ្វើបច្ចុប្បន្នភាពស្វ័យប្រវត្តិទេ — ព័ត៌មានស្វ័យប្រវត្តិមាននៅខាងក្រោម</span>
+          <button type="button" class="sc-btn sc-light" onclick="const e=document.getElementById('news-curated');const h=e.classList.toggle('hidden');this.textContent=h?'▸ បង្ហាញ':'▾ លាក់'">▾ លាក់</button>
+        </div>
+        <div id="news-curated" class="space-y-4">
         <div class="bg-amber-50/70 backdrop-blur border border-amber-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5">
           <div class="font-bold text-amber-800 text-sm">ហេតុអ្វីតម្លៃមាសឡើងចុះឥឡូវនេះ?</div>
           <div>📉 <b>Fed ដំឡើងអត្រា៖</b> ទីផ្សាររំពឹងថា Fed នឹងដំឡើងអត្រាការប្រាក់ខែធ្នូ ហើយមាសមិនបង់ការប្រាក់ ទើបអ្នកវិនិយោគលក់ចេញ។</div>
@@ -374,22 +443,13 @@
         </div>
         <div class="text-[11px] text-slate-500">👆 ចុចលើកាតណាមួយ ដើម្បីមើលចំណុចសំខាន់ជាភាសាខ្មែរ រួចអានពេញលេញលើគេហទំព័រដើម</div>
         <div id="news-list" class="grid md:grid-cols-2 gap-3"></div>
-        <div class="flex items-center justify-between pt-1 border-t border-slate-100"><h3 class="font-bold text-sm text-slate-800">🔴 ព័ត៌មានថ្មីៗ (ស្វ័យប្រវត្តិ)</h3><div class="flex items-center gap-2 text-[10px] text-slate-500"><span id="news-st">កំពុងទាញ...</span><button type="button" onclick="newsLive()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">⟳ ធ្វើឱ្យថ្មី</button></div></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100"><h3 class="font-bold text-sm text-slate-800">🔴 ព័ត៌មានថ្មីៗ (ស្វ័យប្រវត្តិ)</h3><div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-500"><span id="news-st">កំពុងទាញ...</span><label class="flex items-center gap-1 cursor-pointer"><input id="news-auto" type="checkbox" checked onchange="newsAutoToggle(this.checked)" />Auto</label><button type="button" id="news-refresh" onclick="newsLive()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">⟳ ធ្វើឱ្យថ្មី</button><button type="button" class="sc-btn sc-light" onclick="const e=document.getElementById('news-live-box');const h=e.classList.toggle('hidden');this.textContent=h?'▸ បង្ហាញ':'▾ លាក់'">▾ លាក់</button></div></div>
+        <div id="news-sent"></div>
+        <div id="news-live-box">
         <div id="news-live" class="space-y-2"></div>
+        </div>
         <div id="news-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-md items-center justify-center p-4" onclick="if(event.target===this)newsClose()"><div class="bg-white/85 backdrop-blur-xl border border-white/70 rounded-2xl max-w-lg w-full max-h-[88vh] overflow-auto shadow-2xl"><div id="news-md"></div></div></div>
-        <div class="rounded-xl border border-slate-200 overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3.5 py-2 border-b border-slate-200">
-            <div class="text-xs font-bold text-slate-700">🔴 ចំណងជើងព័ត៌មានមាសថ្មីៗ (ធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ)</div>
-            <div class="flex items-center gap-2 text-[10px] text-slate-400"><span id="nl-time"></span><button type="button" onclick="newsLive()" class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-slate-600 font-semibold hover:bg-slate-100">🔄 ផ្ទុកឡើងវិញ</button></div>
-          </div>
-          <div id="news-live" class="divide-y divide-slate-100 text-xs"><div class="p-3 text-slate-400">កំពុងផ្ទុក...</div></div>
-          <div class="px-3.5 py-1.5 text-[10px] text-slate-400 bg-slate-50 border-t border-slate-100">ចំណងជើងជាភាសាអង់គ្លេសតាម Google News ចុចដើម្បីអានពេញលេញលើគេហទំព័រដើម។ ការសង្ខេបខ្មែរមានតែកាតខាងលើ។</div>
-        </div>
-        <div class="border border-slate-200 rounded-xl p-3.5">
-          <div class="flex items-center justify-between mb-1"><h3 class="font-bold text-slate-800 text-sm">🔴 ព័ត៌មានថ្មីបំផុត (ស្វ័យប្រវត្តិ • ភាសាអង់គ្លេស)</h3><div class="flex items-center gap-2"><span id="news-live-st" class="text-[10px] text-slate-400">កំពុងទាញ...</span><button type="button" onclick="newsLive()" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200">🔄</button></div></div>
-          <div id="news-live" class="text-xs text-slate-400">កំពុងទាញ...</div>
-          <p class="text-[10px] text-slate-400 mt-1">ចម្រាញ់តែប្រភព Reuters, Kitco, CNBC, Bloomberg, WSJ, FT, AP, BBC, MarketWatch, Barron's</p>
-        </div>
         <div class="flex flex-wrap items-center gap-2 text-[11px]">
           <span class="text-slate-500">មើលព័ត៌មានថ្មីបំផុត៖</span>
           <a class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold" href="https://www.kitco.com/news" target="_blank" rel="noopener">Kitco</a>
@@ -437,17 +497,53 @@
         const TRUST = /reuters|kitco|cnbc|bloomberg|world gold council|gold\.org|financial times|wall street journal|wsj|marketwatch|associated press|bbc|business recorder|investing\.com|barron|fxstreet/i;
         const tag = t => { t = t.toLowerCase(); let k = /fall|drop|slid|slump|tumbl|plung|declin|lose|low|weigh|retreat/.test(t) ? '📉 មាសធ្លាក់' : /rise|gain|jump|surg|rebound|rall|climb|high|steady|up\b/.test(t) ? '📈 មាសឡើង' : '📰 ព័ត៌មានទីផ្សារ';
           if (/fed|rate|inflation|cpi/.test(t)) k += ' • Fed/អត្រា/អតិផរណា'; if (/dollar|yield/.test(t)) k += ' • ដុល្លារ/ទិន្នផល'; if (/central bank|etf|demand/.test(t)) k += ' • ធនាគារកណ្តាល/តម្រូវការ'; return k; };
+        const NEWS_EVERY = 300000, NEWS_Q = ['gold price when:3d', 'XAUUSD gold Fed dollar when:3d', 'gold when:2d'];
+        const NK = 'xau_news_cache_v1';
+        let nextAt = 0, busy = false, auto = true; try { auto = localStorage.getItem('xau_news_auto') !== '0'; } catch (e) {}
+        const hhmm = d => new Date(d).toLocaleTimeString('en-GB', { timeZone: 'Asia/Phnom_Penh', hour: '2-digit', minute: '2-digit' });
+        async function fetchGN(q) {
+          const x = await getText('https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=en-US&gl=US&ceid=US:en'), doc = new DOMParser().parseFromString(x, 'text/xml');
+          return [...doc.querySelectorAll('item')].map(i => { const g = s => (i.querySelector(s) || {}).textContent || '', dt = new Date(g('pubDate')), src = g('source'); return { t: g('title').replace(/\s+-\s+[^-]+$/, ''), u: g('link'), src, ts: +dt, d: dt.toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }; }).filter(o => o.t && o.ts && TRUST.test(o.src));
+        }
+        function paintSent() {
+          const el = document.getElementById('news-sent'); if (!el) return;
+          if (!LV.length) { el.innerHTML = ''; return; }
+          const b = LV.filter(o => o.tag.startsWith('📈')).length, r = LV.filter(o => o.tag.startsWith('📉')).length, n = LV.length - b - r, T = LV.length;
+          const lean = b > r ? ['📈 ព័ត៌មានថ្មីៗទំនោរ "មាសឡើង"', 'text-emerald-700'] : r > b ? ['📉 ព័ត៌មានថ្មីៗទំនោរ "មាសធ្លាក់"', 'text-rose-700'] : ['⚖️ ព័ត៌មានថ្មីៗលាយឡំគ្នា', 'text-slate-600'];
+          el.innerHTML = `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]"><b class="${lean[1]}">${lean[0]}</b><span class="text-slate-500">(ឡើង ${b} • ធ្លាក់ ${r} • ផ្សេងៗ ${n} ក្នុង ${T} ចំណងជើងចុងក្រោយ • ស្វ័យប្រវត្តិតាមពាក្យគន្លឹះ)</span></div><div class="flex h-1.5 rounded overflow-hidden mt-1 bg-slate-200"><div style="width:${b / T * 100}%;background:#10b981"></div><div style="width:${n / T * 100}%;background:#cbd5e1"></div><div style="width:${r / T * 100}%;background:#f43f5e"></div></div>`;
+        }
+        function paintLive(note) {
+          const el = document.getElementById('news-live'), st = document.getElementById('news-st');
+          el.innerHTML = LV.length ? LV.map((o, i) => `<div onclick="newsOpen('l',${i})" class="cursor-pointer border border-white/80 bg-white/55 backdrop-blur-md shadow-sm rounded-xl px-3 py-2 hover:bg-white/80 transition"><div class="flex justify-between text-[10px]"><b class="text-tealbrand-700">${esc(o.src)}</b><span class="font-mono text-slate-400">${o.d} • ${agoK(Date.now() - o.ts)}</span></div><div class="text-[11px] font-semibold text-amber-700">${o.tag}</div><div class="text-xs text-slate-700">${esc(o.t)}</div></div>`).join('') : '<div class="text-xs text-slate-400">មិនមានព័ត៌មានពីប្រភពទុកចិត្តក្នុង ៣ ថ្ងៃចុងក្រោយ</div>';
+          paintSent(); if (note) st.dataset.note = note;
+        }
+        function tickNext() {
+          const st = document.getElementById('news-st'); if (!st || !st.dataset.base) return;
+          let s = st.dataset.base; if (auto && nextAt) { const m = Math.max(0, Math.round((nextAt - Date.now()) / 1000)); s += ` • បន្ទាប់ក្នុង ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; } else s += ' • Auto បិទ';
+          st.textContent = s;
+        }
+        window.newsAutoToggle = on => { auto = on; try { localStorage.setItem('xau_news_auto', on ? '1' : '0'); } catch (e) {} if (on) { nextAt = Date.now() + NEWS_EVERY; } tickNext(); };
         window.newsLive = async () => {
-          const st = document.getElementById('news-st'), el = document.getElementById('news-live');
-          try {
-            const x = await getText('https://news.google.com/rss/search?q=' + encodeURIComponent('gold price when:3d') + '&hl=en-US&gl=US&ceid=US:en'), doc = new DOMParser().parseFromString(x, 'text/xml');
-            LV = [...doc.querySelectorAll('item')].map(i => { const q = s => (i.querySelector(s) || {}).textContent || '', dt = new Date(q('pubDate')), src = q('source'); return { t: q('title').replace(/\s+-\s+[^-]+$/, ''), u: q('link'), src, ts: dt, d: dt.toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }; }).filter(o => TRUST.test(o.src)).sort((a, b) => b.ts - a.ts).slice(0, 8);
-            LV.forEach(o => o.tag = tag(o.t));
-            el.innerHTML = LV.length ? LV.map((o, i) => `<div onclick="newsOpen('l',${i})" class="cursor-pointer border border-white/80 bg-white/55 backdrop-blur-md shadow-sm rounded-xl px-3 py-2 hover:bg-white/80 transition"><div class="flex justify-between text-[10px]"><b class="text-tealbrand-700">${esc(o.src)}</b><span class="font-mono text-slate-400">${o.d}</span></div><div class="text-[11px] font-semibold text-amber-700">${o.tag}</div><div class="text-xs text-slate-700">${esc(o.t)}</div></div>`).join('') : '<div class="text-xs text-slate-400">មិនមានព័ត៌មានពីប្រភពទុកចិត្តក្នុង ៣ ថ្ងៃចុងក្រោយ</div>';
-            st.textContent = 'ធ្វើបច្ចុប្បន្នភាព ' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Phnom_Penh', hour: '2-digit', minute: '2-digit' }) + ' • ស្វ័យប្រវត្តិរៀងរាល់ ១០ នាទី';
-          } catch (e) { st.textContent = 'មិនអាចទាញព័ត៌មានថ្មី (ពិនិត្យអ៊ីនធឺណិត) • បង្ហាញតែព័ត៌មានខាងលើ'; }
+          if (busy) return; busy = true; const st = document.getElementById('news-st'), btn = document.getElementById('news-refresh');
+          if (btn) { btn.disabled = true; btn.textContent = '… កំពុងទាញ'; }
+          let list = [], err = null;
+          for (const q of NEWS_Q) { try { list = await fetchGN(q); if (list.length) break; } catch (e) { err = e; } }
+          if (list.length) {
+            LV = list.sort((a, b) => b.ts - a.ts).slice(0, 8); LV.forEach(o => o.tag = tag(o.t));
+            try { localStorage.setItem(NK, JSON.stringify({ at: Date.now(), LV })); } catch (e) {}
+            st.dataset.base = '✅ ធ្វើបច្ចុប្បន្នភាព ' + hhmm(Date.now()); paintLive();
+          } else {
+            let c = null; try { c = JSON.parse(localStorage.getItem(NK) || 'null'); } catch (e) {}
+            if (c && c.LV && c.LV.length) { LV = c.LV; paintLive(); st.dataset.base = '⚠️ ទាញថ្មីមិនបាន — បង្ហាញ cache ម៉ោង ' + hhmm(c.at); }
+            else { st.dataset.base = err ? '⚠️ មិនអាចទាញព័ត៌មានថ្មី (Proxy/អ៊ីនធឺណិត) — ចុច ⟳ ម្ដងទៀត' : 'គ្មានព័ត៌មាន'; }
+          }
+          nextAt = Date.now() + NEWS_EVERY; tickNext(); busy = false; if (btn) { btn.disabled = false; btn.textContent = '⟳ ធ្វើឱ្យថ្មី'; }
         };
-        window.addEventListener('load', () => { newsLive(); setInterval(newsLive, 600000); });
+        window.addEventListener('load', () => {
+          const cb = document.getElementById('news-auto'); if (cb) cb.checked = auto;
+          newsLive(); setInterval(() => { if (auto && !document.hidden) newsLive(); }, NEWS_EVERY); setInterval(tickNext, 1000);
+          document.addEventListener('visibilitychange', () => { if (!document.hidden && auto && nextAt && Date.now() > nextAt) newsLive(); });
+        });
       })();
     </script>
 
@@ -995,6 +1091,428 @@
     <p class="mt-1.5 text-[11px] text-slate-400">© 11/2026 LEVI JIN. All rights reserved. Reproduction or redistribution is strictly prohibited.</p>
   </footer>
 
+  <script>
+/* ===== PRO chart tools: drawing • indicators • AI forecast • screenshot ===== */
+const PRO = (() => {
+  const LSK = 'xau_pro_v1';
+  const st = { tool: 'cursor', col: '#fbbf24', magnet: true, d: [], sel: null, cur: null, edit: null,
+    ind: { sma: false, ema: false, bb: false, rsi: false, sr: false }, ai: { on: false, H: 10 }, pred: null, predKey: '', undo: [] };
+  try { const s = JSON.parse(localStorage.getItem(LSK) || '{}'); if (Array.isArray(s.d)) st.d = s.d; if (s.ind) Object.assign(st.ind, s.ind); if (s.col) st.col = s.col; if (s.H) st.ai.H = s.H; } catch (e) {}
+  const save = () => { try { localStorage.setItem(LSK, JSON.stringify({ d: st.d.slice(-120), ind: st.ind, col: st.col, H: st.ai.H })); } catch (e) {} };
+  const req = () => { if (typeof lcReq === 'function') lcReq(); };
+  const V = () => LC.view;
+  const $ = id => document.getElementById(id);
+  const fmt = (v, d = 2) => (typeof formatNum === 'function' ? formatNum(v, d) : v.toFixed(d));
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+
+  /* ---------- time <-> index ---------- */
+  const stepMs = s => LC.g === 'live' ? LC.tf * 1000 : (s.length > 1 ? Math.max(1, (s[s.length - 1].t - s[Math.max(0, s.length - 11)].t) / Math.min(10, s.length - 1)) : 864e5);
+  function tToIdx(t, s) {
+    const n = s.length; if (!n) return 0; const stp = stepMs(s);
+    if (t <= s[0].t) return (t - s[0].t) / stp;
+    if (t >= s[n - 1].t) return n - 1 + (t - s[n - 1].t) / stp;
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (s[m].t <= t) lo = m; else hi = m; }
+    const a = s[lo].t, b = s[hi].t; return lo + (b > a ? (t - a) / (b - a) : 0);
+  }
+  function idxToT(a, s) {
+    const n = s.length, stp = stepMs(s);
+    if (a <= 0) return s[0].t + a * stp; if (a >= n - 1) return s[n - 1].t + (a - (n - 1)) * stp;
+    const lo = Math.floor(a), f = a - lo; return s[lo].t + (s[lo + 1].t - s[lo].t) * f;
+  }
+  function toPx(pt) { const v = V(), a = tToIdx(pt.t, v.src), i = a - (v.end - v.n); return { x: v.X(i), y: v.Y(pt.p * v.U), a }; }
+  function fromPx(x, y, snap) {
+    const v = V(), pad = LC.pad, i = (x - pad.l) / v.st - 0.5 - (v.slots - v.fut - v.n);
+    let a = i + (v.end - v.n), p = (v.hi - (y - pad.t) / v.ph * (v.hi - v.lo)) / v.U;
+    if (snap && st.magnet) {
+      const k = Math.round(i);
+      if (k >= 0 && k < v.n) {
+        a = k + (v.end - v.n); const c = v.vis[k]; let best = null, bd = 12;
+        [c.o, c.h, c.l, c.c].forEach(q => { const dd = Math.abs(v.Y(q) - y); if (dd < bd) { bd = dd; best = q; } });
+        if (best !== null) p = best / v.U;
+      }
+    }
+    return { t: idxToT(a, v.src), p };
+  }
+
+  /* ---------- indicator math ---------- */
+  const smaA = (a, p) => { const o = new Array(a.length).fill(NaN); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= p) s -= a[i - p]; if (i >= p - 1) o[i] = s / p; } return o; };
+  const emaA = (a, p) => { const o = new Array(a.length).fill(NaN), k = 2 / (p + 1); let e = null; for (let i = 0; i < a.length; i++) { if (i < p - 1) continue; if (e === null) { let s = 0; for (let j = 0; j < p; j++) s += a[i - j]; e = s / p; } else e = a[i] * k + e * (1 - k); o[i] = e; } return o; };
+  const bbA = (a, p, m) => { const mid = smaA(a, p), u = [], l = []; for (let i = 0; i < a.length; i++) { if (isNaN(mid[i])) { u.push(NaN); l.push(NaN); continue; } let s = 0; for (let j = 0; j < p; j++) s += (a[i - j] - mid[i]) ** 2; const sd = Math.sqrt(s / p); u.push(mid[i] + m * sd); l.push(mid[i] - m * sd); } return { mid, u, l }; };
+  const rsiA = (a, p) => { const o = new Array(a.length).fill(NaN); if (a.length <= p) return o; let g = 0, l = 0; for (let i = 1; i <= p; i++) { const d = a[i] - a[i - 1]; if (d >= 0) g += d; else l -= d; } g /= p; l /= p; o[p] = l === 0 ? 100 : 100 - 100 / (1 + g / l); for (let i = p + 1; i < a.length; i++) { const d = a[i] - a[i - 1]; g = (g * (p - 1) + Math.max(d, 0)) / p; l = (l * (p - 1) + Math.max(-d, 0)) / p; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } return o; };
+
+  function calcInd(v) {
+    const s = v.src, from = Math.max(0, v.end - v.n - 260), arr = s.slice(from, v.end).map(c => c.c), off = v.end - v.n - from, o = {};
+    if (st.ind.sma) o.sma = smaA(arr, 20).slice(off);
+    if (st.ind.ema) o.ema = emaA(arr, 50).slice(off);
+    if (st.ind.bb) { const b = bbA(arr, 20, 2); o.bb = { mid: b.mid.slice(off), u: b.u.slice(off), l: b.l.slice(off) }; }
+    if (st.ind.rsi) o.rsi = rsiA(arr, 14).slice(off);
+    return o;
+  }
+  function poly(ctx, vals, v, col, lw, dash) {
+    ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); let on = false;
+    vals.forEach((q, i) => { if (isNaN(q)) { on = false; return; } const x = v.X(i), y = v.Y(q * v.U); if (on) ctx.lineTo(x, y); else { ctx.moveTo(x, y); on = true; } });
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  function calcSR(v) {
+    const vis = v.vis, k = 3, piv = [];
+    for (let i = k; i < vis.length - k; i++) {
+      let H = true, L = true;
+      for (let j = 1; j <= k; j++) { if (vis[i].h <= vis[i - j].h || vis[i].h <= vis[i + j].h) H = false; if (vis[i].l >= vis[i - j].l || vis[i].l >= vis[i + j].l) L = false; }
+      if (H) piv.push(vis[i].h); if (L) piv.push(vis[i].l);
+    }
+    piv.sort((a, b) => a - b); const tol = (v.hi - v.lo) * 0.012, groups = [];
+    piv.forEach(p => { const g = groups[groups.length - 1]; if (g && p - g.last < tol) { g.sum += p; g.n++; g.last = p; } else groups.push({ sum: p, n: 1, last: p }); });
+    const last = vis[vis.length - 1].c, lv = groups.filter(g => g.n >= 2).map(g => ({ p: g.sum / g.n, n: g.n }));
+    const res = lv.filter(x => x.p > last).sort((a, b) => b.n - a.n).slice(0, 3), sup = lv.filter(x => x.p <= last).sort((a, b) => b.n - a.n).slice(0, 3);
+    return { res, sup };
+  }
+
+  /* ---------- ML forecast: logistic regression + analog pattern matching ---------- */
+  function mlRun(s, H) {
+    const N = s.length, W = Math.min(N, 2500), base = N - W;
+    if (W < 70 + H) return { ok: false, msg: `ទិន្នន័យតិចពេក (មាន ${N} ដើមទៀន • ត្រូវការ ≥ ${70 + H}) សូមរង់ចាំ ឬប្រើ Timeframe តូចជាងនេះ` };
+    const c = new Array(W); for (let i = 0; i < W; i++) c[i] = s[base + i].c;
+    let r = new Array(W).fill(0); for (let i = 1; i < W; i++) r[i] = Math.log(c[i] / c[i - 1]);
+    const ab = r.slice(1).map(Math.abs).sort((a, b) => a - b), mad = ab[ab.length >> 1] * 1.4826 || 1e-6; r = r.map(x => Math.max(-6 * mad, Math.min(6 * mad, x)));
+    const vol = new Array(W).fill(mad); { let sum = 0, sq = 0; for (let i = 1; i < W; i++) { sum += r[i]; sq += r[i] * r[i]; if (i > 30) { sum -= r[i - 30]; sq -= r[i - 30] ** 2; } const m = Math.min(i, 30), mean = sum / m; vol[i] = Math.max(1e-7, Math.sqrt(Math.max(0, sq / m - mean * mean))); } }
+    const rs = rsiA(c, 14), sm = smaA(c, 20), sl = smaA(c, 50), cl = x => Math.max(-4, Math.min(4, x));
+    const feat = i => [r[i] / vol[i], r[i - 1] / vol[i], r[i - 2] / vol[i], r[i - 3] / vol[i], r[i - 4] / vol[i], (rs[i] - 50) / 25,
+      ((c[i] - sm[i]) / c[i]) / (vol[i] * Math.sqrt(20)), ((c[i] - c[i - 10]) / c[i]) / (vol[i] * Math.sqrt(10)), ((sm[i] / sl[i]) - 1) / (vol[i] * Math.sqrt(30))].map(cl);
+    const X = [], Y = [];
+    for (let i = 55; i <= W - 1 - H; i++) { X.push(feat(i)); Y.push(c[i + H] > c[i] ? 1 : 0); }
+    if (X.length < 40) return { ok: false, msg: 'ទិន្នន័យមិនគ្រប់គ្រាន់សម្រាប់បង្ហាត់ម៉ូដែល' };
+    const D = X[0].length, sig = z => 1 / (1 + Math.exp(-z));
+    function fit(Xs, Ys) {
+      const mu = new Array(D).fill(0), sd = new Array(D).fill(0); Xs.forEach(x => x.forEach((q, j) => mu[j] += q / Xs.length)); Xs.forEach(x => x.forEach((q, j) => sd[j] += (q - mu[j]) ** 2 / Xs.length)); sd.forEach((q, j) => sd[j] = Math.sqrt(q) || 1);
+      const Z = Xs.map(x => x.map((q, j) => (q - mu[j]) / sd[j])), w = new Array(D).fill(0); let b = 0;
+      for (let e = 0; e < 250; e++) { const gw = new Array(D).fill(0); let gb = 0; for (let i = 0; i < Z.length; i++) { const err = sig(b + Z[i].reduce((a, q, j) => a + q * w[j], 0)) - Ys[i]; gb += err; for (let j = 0; j < D; j++) gw[j] += err * Z[i][j]; } for (let j = 0; j < D; j++) w[j] -= 0.15 * (gw[j] / Z.length + 0.02 * w[j]); b -= 0.15 * gb / Z.length; }
+      return x => sig(b + x.reduce((a, q, j) => a + ((q - mu[j]) / sd[j]) * w[j], 0));
+    }
+    const cut = Math.floor(X.length * 0.75), gap = Math.min(H, Math.floor(cut / 4)); let acc = NaN, nTest = 0, baseAcc = NaN;
+    if (cut - gap > 30 && X.length - cut >= 10) {
+      const f = fit(X.slice(0, cut - gap), Y.slice(0, cut - gap)); let ok = 0; for (let i = cut; i < X.length; i++) ok += ((f(X[i]) >= 0.5 ? 1 : 0) === Y[i]) ? 1 : 0;
+      nTest = X.length - cut; acc = ok / nTest; const ups = Y.slice(0, cut).reduce((a, b) => a + b, 0) / cut, maj = ups >= 0.5 ? 1 : 0; baseAcc = Y.slice(cut).filter(y => y === maj).length / nTest;
+    }
+    const fAll = fit(X, Y), pLog = fAll(feat(W - 1));
+    /* analog pattern matching */
+    const P = 14, shape = j => { const q = []; for (let k = 0; k < P; k++) q.push(Math.log(c[j - P + 1 + k])); const m = q.reduce((a, b) => a + b, 0) / P, sd = Math.sqrt(q.reduce((a, b) => a + (b - m) ** 2, 0) / P) || 1e-9; return q.map(x => (x - m) / sd); };
+    const qv = shape(W - 1), cand = [];
+    for (let j = P - 1; j <= W - 1 - H; j++) { const sv = shape(j); let d = 0; for (let k = 0; k < P; k++) d += (sv[k] - qv[k]) ** 2; cand.push({ j, d: Math.sqrt(d) }); }
+    cand.sort((a, b) => a.d - b.d); const K = Math.max(5, Math.min(12, Math.floor(cand.length / 8))), top = cand.slice(0, K);
+    const wts = top.map(t => 1 / (t.d + 0.3)), ws = wts.reduce((a, b) => a + b, 0), mean = new Array(H).fill(0), sd = new Array(H).fill(0); let upW = 0;
+    top.forEach((t, ti) => { const sc = Math.max(0.3, Math.min(3, vol[W - 1] / vol[t.j])); for (let h = 1; h <= H; h++) mean[h - 1] += wts[ti] / ws * (c[t.j + h] / c[t.j] - 1) * sc; if (c[t.j + H] > c[t.j]) upW += wts[ti] / ws; });
+    top.forEach((t, ti) => { const sc = Math.max(0.3, Math.min(3, vol[W - 1] / vol[t.j])); for (let h = 1; h <= H; h++) sd[h - 1] += wts[ti] / ws * ((c[t.j + h] / c[t.j] - 1) * sc - mean[h - 1]) ** 2; });
+    let p = 0.5 * pLog + 0.5 * upW; if (!(acc >= 0.53)) p = 0.5 + (p - 0.5) * 0.6;
+    const last = s[N - 1].c, path = [], up = [], lo = [];
+    for (let h = 1; h <= H; h++) { const drift = (2 * p - 1) * 0.6 * vol[W - 1] * Math.sqrt(h), mid = 0.5 * mean[h - 1] + 0.5 * drift, band = Math.max(Math.sqrt(sd[h - 1]), vol[W - 1] * Math.sqrt(h) * 0.8); path.push(last * (1 + mid)); up.push(last * (1 + mid + band)); lo.push(last * (1 + mid - band)); }
+    /* signals */
+    const sg = [], n30 = Math.min(30, W), ys = c.slice(W - n30).map(Math.log), xm = (n30 - 1) / 2, ym = ys.reduce((a, b) => a + b, 0) / n30;
+    let sxy = 0, sxx = 0, syy = 0; ys.forEach((y, i) => { sxy += (i - xm) * (y - ym); sxx += (i - xm) ** 2; syy += (y - ym) ** 2; });
+    const slope = sxy / sxx, r2 = syy ? (sxy * sxy) / (sxx * syy) : 0, tz = slope / vol[W - 1];
+    sg.push({ n: 'Trend', v: r2 > 0.35 && tz > 0.3 ? 1 : r2 > 0.35 && tz < -0.3 ? -1 : 0, t: r2 > 0.35 ? (tz > 0 ? 'ឡើង' : 'ចុះ') : 'Sideways' });
+    const em50 = emaA(c, 50)[W - 1]; sg.push({ n: 'SMA20/EMA50', v: sm[W - 1] > em50 ? 1 : -1, t: sm[W - 1] > em50 ? 'Golden' : 'Death' });
+    sg.push({ n: 'RSI ' + rs[W - 1].toFixed(0), v: rs[W - 1] > 70 ? -1 : rs[W - 1] < 30 ? 1 : 0, t: rs[W - 1] > 70 ? 'Overbought' : rs[W - 1] < 30 ? 'Oversold' : 'Neutral' });
+    const bb = bbA(c, 20, 2), pb = (c[W - 1] - bb.l[W - 1]) / ((bb.u[W - 1] - bb.l[W - 1]) || 1);
+    sg.push({ n: 'Bollinger', v: pb > 1 ? -1 : pb < 0 ? 1 : 0, t: pb > 1 ? 'លើបន្ទាត់ខាងលើ' : pb < 0 ? 'ក្រោមបន្ទាត់ខាងក្រោម' : '%b ' + (pb * 100).toFixed(0) });
+    const mom = c[W - 1] / c[W - 11] - 1; sg.push({ n: 'Momentum', v: mom > vol[W - 1] * 1.5 ? 1 : mom < -vol[W - 1] * 1.5 ? -1 : 0, t: (mom * 100).toFixed(2) + '%' });
+    return { ok: true, p, pLog, pKnn: upW, acc, baseAcc, nTest, K, path, up, lo, H, last, sg, vol: vol[W - 1], N: W };
+  }
+
+  function prepare(src) {
+    if (!st.ai.on || !src.length) return;
+    const l = src[src.length - 1], key = [src.length, l.t, Math.round(l.c), st.ai.H, LC.g, LC.tf].join('|');
+    if (key === st.predKey) return; st.predKey = key;
+    try { st.pred = mlRun(src, st.ai.H); } catch (e) { st.pred = { ok: false, msg: 'កំហុសក្នុងការគណនា៖ ' + e.message }; }
+    renderAI();
+  }
+  function renderAI() {
+    const el = $('lc-ai'); if (!el) return; el.classList.toggle('hidden', !st.ai.on); if (!st.ai.on) return;
+    const r = st.pred, U = LC.view ? LC.view.U : 1;
+    if (!r || !r.ok) { $('ai-badge').textContent = '🤖 AI'; $('ai-badge').className = 'px-3 py-1.5 rounded-xl font-bold text-sm border border-white/15 text-slate-300'; $('ai-main').innerHTML = `<div class="text-amber-300">${r ? r.msg : 'កំពុងគណនា…'}</div>`; $('ai-sig').innerHTML = ''; return; }
+    const pu = r.p, up = pu >= 0.58, dn = pu <= 0.42, conf = Math.round(Math.max(pu, 1 - pu) * 100);
+    const b = $('ai-badge'); b.textContent = up ? `📈 ទំនងឡើង ${conf}%` : dn ? `📉 ទំនងចុះ ${conf}%` : `⚖️ មិនច្បាស់ ${conf}%`;
+    b.className = 'px-3 py-1.5 rounded-xl font-bold text-sm border ' + (up ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : dn ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : 'bg-amber-500/15 text-amber-300 border-amber-500/40');
+    const end = r.path[r.H - 1] * U, hi = r.up[r.H - 1] * U, lo = r.lo[r.H - 1] * U, chg = (r.path[r.H - 1] / r.last - 1) * 100;
+    const mins = LC.g === 'live' ? r.H * LC.tf / 60 : null, dur = mins === null ? '' : ' (≈ ' + (mins >= 60 ? (mins / 60).toFixed(1) + ' ម៉ោង' : Math.round(mins) + ' នាទី') + ')';
+    const q = isNaN(r.acc) ? 'មិនទាន់អាចវាស់' : (r.acc * 100).toFixed(0) + '% (' + r.nTest + ' ការសាកល្បង' + (isNaN(r.baseAcc) ? '' : ' • ទុនគោល ' + (r.baseAcc * 100).toFixed(0) + '%') + ')';
+    const ql = isNaN(r.acc) ? '' : r.acc >= 0.56 ? '<span class="text-emerald-300">ល្អបន្តិច</span>' : r.acc >= 0.52 ? '<span class="text-amber-300">មធ្យម</span>' : '<span class="text-rose-300">ទាប — កុំជឿខ្លាំង</span>';
+    $('ai-main').innerHTML = `<div>ក្នុង <b>${r.H}</b> ដើមទៀនបន្ទាប់${dur} • គោលដៅប៉ាន់ស្មាន <b class="font-mono ${chg >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${fmt(end, 2)}</b> (${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%)</div>
+      <div class="text-slate-400">ជួរប្រហែល ៦៨%៖ <span class="font-mono text-slate-200">${fmt(lo, 2)} – ${fmt(hi, 2)}</span></div>
+      <div class="text-slate-400">ភាពត្រឹមត្រូវ Logistic លើអតីតកាល៖ <span class="font-mono text-slate-200">${q}</span> ${ql} • Pattern-match <span class="font-mono text-slate-200">${r.K}</span> ករណី → ឡើង <span class="font-mono text-slate-200">${Math.round(r.pKnn * 100)}%</span></div>
+      <div class="flex h-1.5 w-56 rounded overflow-hidden mt-1"><div style="width:${Math.round(pu * 100)}%;background:#34d399"></div><div style="width:${100 - Math.round(pu * 100)}%;background:#fb7185"></div></div>`;
+    $('ai-sig').innerHTML = r.sg.map(x => `<span class="px-2 py-0.5 rounded-lg border text-[10px] ${x.v > 0 ? 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10' : x.v < 0 ? 'border-rose-500/40 text-rose-300 bg-rose-500/10' : 'border-white/15 text-slate-300'}">${x.v > 0 ? '▲' : x.v < 0 ? '▼' : '●'} ${x.n}: ${x.t}</span>`).join('');
+  }
+
+  /* ---------- rendering ---------- */
+  const FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+  function lbl(ctx, txt, x, y, bg, fg) { ctx.font = '10px "JetBrains Mono", monospace'; const w = ctx.measureText(txt).width + 10; ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x, y - 8, w, 16, 4); ctx.fill(); ctx.fillStyle = fg; ctx.textAlign = 'left'; ctx.fillText(txt, x + 5, y + 0.5); return w; }
+  function rayEnd(a, b, v) { const R = LC.w - LC.pad.r, dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) < 1e-6) return { x: a.x, y: dy >= 0 ? v.Y(v.lo) : v.Y(v.hi) }; const tx = (dx > 0 ? R : LC.pad.l) - a.x, k = tx / dx; return { x: a.x + tx, y: a.y + dy * k }; }
+  function durTxt(ms) { ms = Math.abs(ms); const m = ms / 6e4; if (m < 90) return Math.round(m) + ' នាទី'; if (m < 2880) return (m / 60).toFixed(1) + ' ម៉ោង'; return (m / 1440).toFixed(1) + ' ថ្ងៃ'; }
+  function drawOne(ctx, d, v, sel) {
+    const P = d.pts.map(toPx), R = LC.w - LC.pad.r; ctx.strokeStyle = d.col; ctx.fillStyle = d.col; ctx.lineWidth = sel ? 2.2 : 1.5; ctx.setLineDash([]); ctx.lineJoin = 'round';
+    const seg = (a, b) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+    if (d.type === 'trend') seg(P[0], P[1] || P[0]);
+    else if (d.type === 'ray' && P[1]) seg(P[0], rayEnd(P[0], P[1], v));
+    else if (d.type === 'hline') seg({ x: LC.pad.l, y: P[0].y }, { x: R, y: P[0].y });
+    else if (d.type === 'rect' && P[1]) { const x = Math.min(P[0].x, P[1].x), y = Math.min(P[0].y, P[1].y), w = Math.abs(P[1].x - P[0].x), h = Math.abs(P[1].y - P[0].y); ctx.fillStyle = rgba(d.col, 0.14); ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); }
+    else if (d.type === 'fib' && P[1]) {
+      const x0 = Math.min(P[0].x, P[1].x), x1 = Math.max(Math.max(P[0].x, P[1].x), x0 + 140), p1 = d.pts[0].p, p2 = d.pts[1].p, ys = FIB.map(L => v.Y((p2 + (p1 - p2) * L) * v.U));
+      for (let i = 0; i < FIB.length - 1; i++) { ctx.fillStyle = rgba(d.col, i % 2 ? 0.05 : 0.10); ctx.fillRect(x0, Math.min(ys[i], ys[i + 1]), x1 - x0, Math.abs(ys[i + 1] - ys[i])); }
+      ctx.lineWidth = 1; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+      FIB.forEach((L, i) => { ctx.strokeStyle = rgba(d.col, L === 0.5 || L === 0.618 ? 1 : 0.7); seg({ x: x0, y: ys[i] }, { x: x1, y: ys[i] }); ctx.fillStyle = d.col; ctx.fillText(`${L}  ${fmt((p2 + (p1 - p2) * L) * v.U, 2)}`, x0 + 4, ys[i] - 7); });
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = rgba(d.col, 0.6); seg(P[0], P[1]); ctx.setLineDash([]);
+    } else if (d.type === 'measure' && P[1]) {
+      const dp = d.pts[1].p - d.pts[0].p, up = dp >= 0, col = up ? '#34d399' : '#fb7185', x = Math.min(P[0].x, P[1].x), y = Math.min(P[0].y, P[1].y), w = Math.abs(P[1].x - P[0].x), h = Math.abs(P[1].y - P[0].y);
+      ctx.fillStyle = rgba(col, 0.12); ctx.fillRect(x, y, w, h); ctx.strokeStyle = col; ctx.setLineDash([4, 3]); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]); seg(P[0], P[1]);
+      const bars = Math.round(P[1].a - P[0].a), txt = `${up ? '+' : ''}${fmt(dp * v.U, 2)} (${up ? '+' : ''}${(dp / d.pts[0].p * 100).toFixed(2)}%) • ${bars} ដើម • ${durTxt(d.pts[1].t - d.pts[0].t)}`;
+      ctx.font = '10px "JetBrains Mono", monospace'; const tw = ctx.measureText(txt).width + 12, bx = Math.max(LC.pad.l + 2, Math.min(R - tw - 2, x + w / 2 - tw / 2)), by = up ? y - 14 : y + h + 14;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(bx, by - 9, tw, 18, 5); ctx.fill(); ctx.fillStyle = '#04201c'; ctx.textAlign = 'left'; ctx.fillText(txt, bx + 6, by + 0.5);
+    } else if (d.type === 'pen') { ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke(); }
+    else if (d.type === 'text') { ctx.font = '12px "Kantumruy Pro","Noto Sans Khmer",Inter,sans-serif'; const w = ctx.measureText(d.txt).width + 14; ctx.fillStyle = rgba(d.col, 0.9); ctx.beginPath(); ctx.roundRect(P[0].x, P[0].y - 11, w, 22, 6); ctx.fill(); ctx.fillStyle = '#0b1220'; ctx.textAlign = 'left'; ctx.fillText(d.txt, P[0].x + 7, P[0].y + 1); }
+    if (sel && d.type !== 'pen' && d.type !== 'hline' && d.type !== 'text') P.forEach(q => { ctx.fillStyle = '#fff'; ctx.strokeStyle = d.col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, 4.5, 0, 7); ctx.fill(); ctx.stroke(); });
+    if (sel && (d.type === 'hline' || d.type === 'text')) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.strokeRect(P[0].x - 3, P[0].y - 12, d.type === 'text' ? ctx.measureText(d.txt).width + 20 : 6, 24); ctx.setLineDash([]); }
+  }
+
+  function render(ctx, v) {
+    const pad = LC.pad, pw = LC.w - pad.l - pad.r, I = calcInd(v), n = v.n;
+    ctx.save(); ctx.textBaseline = 'middle';
+    ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, v.ph); ctx.clip();
+    if (I.bb) { ctx.beginPath(); let started = false; for (let i = 0; i < n; i++) { if (isNaN(I.bb.u[i])) continue; const x = v.X(i), y = v.Y(I.bb.u[i] * v.U); started ? ctx.lineTo(x, y) : ctx.moveTo(x, y); started = true; } for (let i = n - 1; i >= 0; i--) { if (isNaN(I.bb.l[i])) continue; ctx.lineTo(v.X(i), v.Y(I.bb.l[i] * v.U)); } ctx.closePath(); ctx.fillStyle = 'rgba(96,165,250,.08)'; ctx.fill(); poly(ctx, I.bb.u, v, 'rgba(96,165,250,.75)', 1); poly(ctx, I.bb.l, v, 'rgba(96,165,250,.75)', 1); poly(ctx, I.bb.mid, v, 'rgba(96,165,250,.45)', 1, [3, 3]); }
+    if (I.sma) poly(ctx, I.sma, v, '#fbbf24', 1.6);
+    if (I.ema) poly(ctx, I.ema, v, '#c084fc', 1.6);
+    const tags = [];
+    if (st.ind.sr && n > 8) { const sr = calcSR(v); const dl = (x, col, t) => { const y = v.Y(x.p); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke(); ctx.setLineDash([]); ctx.font = '10px "JetBrains Mono", monospace'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(`${t} ${fmt(x.p, 2)} ×${x.n}`, pad.l + 6, y - 7); }; sr.res.forEach(x => dl(x, '#fb7185', 'R')); sr.sup.forEach(x => dl(x, '#34d399', 'S')); }
+    /* forecast */
+    const r = st.pred;
+    if (st.ai.on && r && r.ok && v.end === v.src.length) {
+      const up = r.p >= 0.5, col = up ? '#34d399' : '#fb7185', x0 = v.X(n - 1), y0 = v.Y(r.last * v.U);
+      ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(x0 + v.st / 2, v.Y(v.hi)); ctx.lineTo(x0 + v.st / 2, v.Y(v.lo)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(x0, y0); r.up.forEach((q, h) => ctx.lineTo(v.X(n + h), v.Y(q * v.U))); for (let h = r.H - 1; h >= 0; h--) ctx.lineTo(v.X(n + h), v.Y(r.lo[h] * v.U)); ctx.closePath(); ctx.fillStyle = rgba(col, 0.14); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x0, y0); r.path.forEach((q, h) => ctx.lineTo(v.X(n + h), v.Y(q * v.U))); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+      const ex = v.X(n + r.H - 1), ey = v.Y(r.path[r.H - 1] * v.U); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ex, ey, 4, 0, 7); ctx.fill();
+      tags.push({ txt: `${up ? '▲' : '▼'} ${fmt(r.path[r.H - 1] * v.U, 2)}  ${Math.round(Math.max(r.p, 1 - r.p) * 100)}%`, x: Math.min(ex - 70, pad.l + pw - 140), y: Math.max(pad.t + 12, Math.min(pad.t + v.ph - 12, ey + (up ? -16 : 16))), bg: col });
+    }
+    st.d.forEach(d => drawOne(ctx, d, v, d.id === st.sel));
+    const c = st.cur;
+    if (c) { if (c.type === 'pen') drawOne(ctx, { ...c, pts: c.pts }, v, false); else if (c.prev) drawOne(ctx, { ...c, pts: [c.pts[0], c.prev] }, v, true); }
+    ctx.restore(); ctx.save(); ctx.textBaseline = 'middle';
+    tags.forEach(t => lbl(ctx, t.txt, t.x, t.y, t.bg, '#04201c'));
+    st.d.forEach(d => { if (d.type === 'hline') { const y = v.Y(d.pts[0].p * v.U); if (y > pad.t && y < pad.t + v.ph) lbl(ctx, fmt(d.pts[0].p * v.U, 2), LC.w - pad.r + 2, y, d.col, '#0b1220'); } });
+    /* legends */
+    let lx = pad.l + 6, ly = pad.t + 8; ctx.font = '10px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+    [['sma', 'SMA20', '#fbbf24'], ['ema', 'EMA50', '#c084fc'], ['bb', 'BB(20,2)', '#60a5fa']].forEach(([k, t, col]) => { if (st.ind[k]) { ctx.fillStyle = col; ctx.fillText('— ' + t, lx, ly); lx += ctx.measureText('— ' + t).width + 12; } });
+    /* RSI panel */
+    if (I.rsi) {
+      const top = pad.t + v.ph + 14, bot = pad.t + v.phF, ry = q => top + (100 - q) / 100 * (bot - top);
+      ctx.fillStyle = 'rgba(255,255,255,.03)'; ctx.fillRect(pad.l, top, pw, bot - top);
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); [30, 70].forEach(q => { ctx.beginPath(); ctx.moveTo(pad.l, ry(q)); ctx.lineTo(pad.l + pw, ry(q)); ctx.stroke(); }); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(203,213,225,.65)'; [30, 50, 70].forEach(q => ctx.fillText(String(q), LC.w - pad.r + 6, ry(q)));
+      ctx.beginPath(); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 1.5; let on = false; I.rsi.forEach((q, i) => { if (isNaN(q)) { on = false; return; } const x = v.X(i), y = ry(q); on ? ctx.lineTo(x, y) : ctx.moveTo(x, y); on = true; }); ctx.stroke();
+      const lr = I.rsi[n - 1]; if (!isNaN(lr)) { ctx.fillStyle = '#c084fc'; ctx.fillText('RSI 14: ' + lr.toFixed(1), pad.l + 6, top + 9); }
+    }
+    ctx.restore();
+  }
+
+  /* ---------- hit-testing & interaction ---------- */
+  const dseg = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy; let t = l2 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (ax + t * dx), py - (ay + t * dy)); };
+  function hit(d, x, y) {
+    const v = V(), P = d.pts.map(toPx), R = LC.w - LC.pad.r;
+    if (!['hline', 'pen', 'text'].includes(d.type)) for (let i = 0; i < P.length; i++) if (Math.hypot(P[i].x - x, P[i].y - y) < 9) return { part: i };
+    const body = { part: 'body' };
+    switch (d.type) {
+      case 'trend': return dseg(x, y, P[0].x, P[0].y, P[1].x, P[1].y) < 7 ? body : null;
+      case 'ray': { const e = rayEnd(P[0], P[1], v); return dseg(x, y, P[0].x, P[0].y, e.x, e.y) < 7 ? body : null; }
+      case 'hline': return Math.abs(y - P[0].y) < 6 && x > LC.pad.l && x < R ? body : null;
+      case 'rect': case 'measure': return x >= Math.min(P[0].x, P[1].x) - 4 && x <= Math.max(P[0].x, P[1].x) + 4 && y >= Math.min(P[0].y, P[1].y) - 4 && y <= Math.max(P[0].y, P[1].y) + 4 ? body : null;
+      case 'fib': { const x0 = Math.min(P[0].x, P[1].x), x1 = Math.max(Math.max(P[0].x, P[1].x), x0 + 140); if (x < x0 || x > x1) return null; return FIB.some(L => Math.abs(v.Y((d.pts[1].p + (d.pts[0].p - d.pts[1].p) * L) * v.U) - y) < 6) ? body : null; }
+      case 'pen': for (let i = 1; i < P.length; i++) if (dseg(x, y, P[i - 1].x, P[i - 1].y, P[i].x, P[i].y) < 7) return body; return null;
+      case 'text': return x >= P[0].x - 4 && x <= P[0].x + d.txt.length * 8 + 18 && Math.abs(y - P[0].y) < 13 ? body : null;
+    }
+    return null;
+  }
+  const xy = e => { const r = lcCv().getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const inPlot = (x, y) => { const v = V(); return v && x >= LC.pad.l && x <= LC.w - LC.pad.r && y >= LC.pad.t && y <= LC.pad.t + v.ph; };
+  const snapU = () => { st.undo.push(JSON.stringify(st.d)); if (st.undo.length > 40) st.undo.shift(); };
+  const find = id => st.d.find(d => d.id === id);
+  function commit() {
+    const c = st.cur; st.cur = null; if (!c) return;
+    snapU(); const d = { id: Date.now() + Math.random(), type: c.type, col: c.col, pts: c.pts.slice(0, c.type === 'pen' ? 400 : 2) }; st.d.push(d); st.sel = d.id; setTool('cursor'); save(); req();
+  }
+  function add(o) { snapU(); const d = { id: Date.now() + Math.random(), col: st.col, ...o }; st.d.push(d); st.sel = d.id; save(); req(); setTool('cursor'); }
+
+  function onDown(e) {
+    const v = V(); if (!v) return false; const { x, y } = xy(e), plot = inPlot(x, y);
+    if (st.tool !== 'cursor') {
+      if (!plot) return true; const pt = fromPx(x, y, true);
+      if (st.tool === 'hline') { add({ type: 'hline', pts: [pt] }); return true; }
+      if (st.tool === 'text') { const t = window.prompt('ចំណាំលើក្រាហ្វ / Note:'); if (t) add({ type: 'text', pts: [pt], txt: t.slice(0, 60) }); else setTool('cursor'); return true; }
+      if (st.tool === 'pen') { st.cur = { type: 'pen', col: st.col, pts: [fromPx(x, y, false)], down: true, lx: x, ly: y }; return true; }
+      if (!st.cur) { st.cur = { type: st.tool, col: st.col, pts: [pt], prev: pt, down: true, sx: x, sy: y, moved: false }; return true; }
+      st.cur.pts[1] = pt; commit(); return true;
+    }
+    if (!plot) return false;
+    const order = [...st.d].reverse(); if (st.sel) { const s = find(st.sel); if (s) { order.splice(order.indexOf(s), 1); order.unshift(s); } }
+    for (const d of order) {
+      const h = hit(d, x, y); if (!h) continue;
+      st.sel = d.id; snapU(); const q = fromPx(x, y, false);
+      st.edit = { id: d.id, part: h.part, a0: tToIdx(q.t, v.src), p0: q.p, orig: JSON.parse(JSON.stringify(d.pts)) };
+      if (d.col) { st.col = d.col; syncUI(); } syncUI(); req(); return true;
+    }
+    if (st.sel) { st.sel = null; syncUI(); req(); }
+    return false;
+  }
+  function onMove(e) {
+    const v = V(); if (!v) return false; const { x, y } = xy(e);
+    if (st.edit) {
+      const d = find(st.edit.id), ed = st.edit; if (!d) { st.edit = null; return false; }
+      if (ed.part === 'body') { const q = fromPx(x, y, false), da = tToIdx(q.t, v.src) - ed.a0, dp = q.p - ed.p0; d.pts = ed.orig.map(o => ({ t: idxToT(tToIdx(o.t, v.src) + da, v.src), p: o.p + dp })); }
+      else d.pts[ed.part] = fromPx(x, y, true);
+      req(); return true;
+    }
+    if (st.cur) {
+      const c = st.cur;
+      if (c.type === 'pen') { if (c.down && Math.hypot(x - c.lx, y - c.ly) >= 3 && inPlot(x, y)) { c.pts.push(fromPx(x, y, false)); c.lx = x; c.ly = y; } }
+      else { c.prev = fromPx(x, y, true); if (c.down && Math.hypot(x - c.sx, y - c.sy) > 6) c.moved = true; }
+      req(); return true;
+    }
+    if (st.tool === 'cursor') lcCv().style.cursor = (inPlot(x, y) && st.d.some(d => hit(d, x, y))) ? 'pointer' : 'crosshair';
+    return false;
+  }
+  function onUp() {
+    if (st.edit) { st.edit = null; save(); return; }
+    const c = st.cur; if (!c) return;
+    if (c.type === 'pen') { if (c.pts.length > 1) commit(); else st.cur = null; return; }
+    if (c.moved) { c.pts[1] = c.prev; commit(); } else c.down = false;
+  }
+
+  /* ---------- UI ---------- */
+  function syncUI() {
+    document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === st.tool));
+    document.querySelectorAll('[data-pcol]').forEach(b => b.classList.toggle('on', b.dataset.pcol === st.col));
+    document.querySelectorAll('[data-ind]').forEach(b => b.classList.toggle('on', !!st.ind[b.dataset.ind]));
+    const a = $('pro-ai-btn'); if (a) a.classList.toggle('on', st.ai.on);
+    const m = $('pro-mag'); if (m) m.classList.toggle('on', st.magnet);
+    const h = $('pro-h'); if (h) h.value = String(st.ai.H);
+    const cv = typeof lcCv === 'function' ? lcCv() : null; if (cv) { cv.style.touchAction = st.tool === 'cursor' ? 'pan-y' : 'none'; cv.style.cursor = 'crosshair'; }
+  }
+  function setTool(t) { st.tool = t; st.cur = null; syncUI(); req(); }
+  function setCol(c) { st.col = c; const d = st.sel && find(st.sel); if (d) { snapU(); d.col = c; save(); } else save(); syncUI(); req(); }
+  function toggleInd(k) { st.ind[k] = !st.ind[k]; save(); syncUI(); req(); }
+  function toggleAI() { st.ai.on = !st.ai.on; st.predKey = ''; if (st.ai.on) { LC.off = 0; } renderAI(); syncUI(); req(); }
+  function setH(h) { st.ai.H = +h; st.predKey = ''; save(); req(); }
+  function del() { if (!st.sel) { if (window.showToast) showToast('ជ្រើសរើសគំនូរជាមុនសិន (ចុចលើវា)'); return; } snapU(); st.d = st.d.filter(d => d.id !== st.sel); st.sel = null; save(); req(); }
+  function clear() { if (!st.d.length) return; snapU(); st.d = []; st.sel = null; save(); req(); if (window.showToast) showToast('បានលុបគំនូរទាំងអស់ (Ctrl+Z ដើម្បីត្រឡប់)'); }
+  function undo() { if (!st.undo.length) return; st.d = JSON.parse(st.undo.pop()); st.sel = null; save(); req(); }
+  function toggleMagnet() { st.magnet = !st.magnet; syncUI(); }
+  function toggleBar() { const b = $('lc-pro'); if (b) b.classList.toggle('hidden'); }
+
+  document.addEventListener('keydown', e => {
+    const tg = (e.target.tagName || '').toLowerCase(); if (tg === 'input' || tg === 'textarea' || tg === 'select') return;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && st.sel) { e.preventDefault(); del(); }
+    else if (e.key === 'Escape') { if (st.cur || st.tool !== 'cursor') setTool('cursor'); else if (st.sel) { st.sel = null; req(); } }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+  });
+
+  /* ---------- screenshot ---------- */
+  async function shot() {
+    const cv = lcCv(); if (!cv || !LC.w) return;
+    const dpr = cv.width / LC.w, W = cv.width, H = cv.height, hh = Math.round(60 * dpr), fh = Math.round(26 * dpr), o = document.createElement('canvas'); o.width = W; o.height = H + hh + fh;
+    const x = o.getContext('2d'), g = x.createRadialGradient(0, 0, 0, 0, 0, Math.max(W, H) * 1.3); g.addColorStop(0, '#0f2a2e'); g.addColorStop(.55, '#0b1220'); g.addColorStop(1, '#070b14'); x.fillStyle = g; x.fillRect(0, 0, o.width, o.height);
+    const chg = $('lc-chg').textContent, up = !chg.trim().startsWith('-'), F = '"Kantumruy Pro","Noto Sans Khmer",Inter,sans-serif', s = dpr;
+    x.textBaseline = 'alphabetic'; x.fillStyle = '#e2e8f0'; x.font = `700 ${15 * s}px "JetBrains Mono",monospace`; x.fillText('XAU/USD', 14 * s, 24 * s);
+    x.fillStyle = '#94a3b8'; x.font = `${11 * s}px ${F}`; x.fillText((LC.g === 'live' ? LC.tf + 's' : LC.g) + ' • ' + $('lc-unit-lbl').textContent, 14 * s, 42 * s);
+    x.fillStyle = '#fff'; x.font = `800 ${26 * s}px "JetBrains Mono",monospace`; x.fillText($('lc-price').textContent, 120 * s, 40 * s);
+    x.fillStyle = up ? '#34d399' : '#fb7185'; x.font = `600 ${13 * s}px "JetBrains Mono",monospace`; const pw = x.measureText($('lc-price').textContent).width; x.fillText(chg, 120 * s + pw + 12 * s, 38 * s);
+    x.drawImage(cv, 0, hh);
+    const dt = new Date(Date.now() + 7 * 3600000), p2 = n => String(n).padStart(2, '0'), stamp = `${p2(dt.getUTCDate())}/${p2(dt.getUTCMonth() + 1)}/${dt.getUTCFullYear()} ${p2(dt.getUTCHours())}:${p2(dt.getUTCMinutes())}:${p2(dt.getUTCSeconds())} (UTC+7)`;
+    x.fillStyle = '#64748b'; x.font = `${10 * s}px "JetBrains Mono",monospace`; x.fillText('Huy Keang Gold Analyzer • ' + stamp, 14 * s, H + hh + 17 * s);
+    const blob = await new Promise(r => o.toBlob(r, 'image/png')); if (!blob) return;
+    const url = URL.createObjectURL(blob), name = `XAUUSD_${dt.getUTCFullYear()}${p2(dt.getUTCMonth() + 1)}${p2(dt.getUTCDate())}_${p2(dt.getUTCHours())}${p2(dt.getUTCMinutes())}${p2(dt.getUTCSeconds())}.png`;
+    let m = $('pro-shot'); if (m) m.remove(); m = document.createElement('div'); m.id = 'pro-shot';
+    m.style.cssText = 'position:fixed;inset:0;z-index:200;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px';
+    m.innerHTML = `<div style="background:#0b1220;border:1px solid rgba(255,255,255,.12);border-radius:16px;max-width:960px;width:100%;max-height:94vh;overflow:auto;padding:14px;color:#e2e8f0;font-family:${F}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><b style="font-size:14px">📷 Screenshot ក្រាហ្វ</b><span style="flex:1"></span><a id="shot-dl" download="${name}" href="${url}" style="background:#0d9488;color:#fff;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700">⬇ ទាញយក PNG</a><button id="shot-cp" style="background:#1e293b;color:#e2e8f0;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.15)">📋 ចម្លង</button><button id="shot-x" style="background:#1e293b;color:#e2e8f0;padding:6px 12px;border-radius:10px;font-size:12px;border:1px solid rgba(255,255,255,.15)">✕</button></div><img src="${url}" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.1)"></div>`;
+    document.body.appendChild(m);
+    const close = () => { m.remove(); URL.revokeObjectURL(url); };
+    m.querySelector('#shot-x').onclick = close; m.addEventListener('click', e => { if (e.target === m) close(); });
+    m.querySelector('#shot-cp').onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); window.showToast && showToast('បានចម្លងរូបភាព ✓'); } catch (e) { window.showToast && showToast('Browser មិនអនុញ្ញាតចម្លង — សូមប្រើ ទាញយក'); } };
+  }
+
+  document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try { syncUI(); } catch (e) {} }, 50));
+  return { st, render, prepare, onDown, onMove, onUp, setTool, setCol, toggleInd, toggleAI, setH, del, clear, undo, toggleMagnet, toggleBar, shot, syncUI,
+    priceH: phF => st.ind.rsi ? Math.round(phF * 0.74) : phF,
+    futSlots: () => st.ai.on ? st.ai.H + 1 : 0,
+    extent: U => { const r = st.pred; if (!(st.ai.on && r && r.ok)) return null; return [Math.min(...r.lo) * U, Math.max(...r.up) * U]; },
+    hideTip: () => st.tool !== 'cursor' || !!st.edit || !!st.cur };
+})();
+
+  </script>
+  <script>
+/* ===== Section hide / show (every section) ===== */
+(function () {
+  const KEY = 'xau_sc_v1'; let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const items = [];
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  function paint(it) {
+    const c = !!S[it.key];
+    it.el.classList.toggle('sc-collapsed', c);
+    it.btn.textContent = c ? '▸ បង្ហាញ' : '▾ លាក់';
+    it.chip.classList.toggle('off', c);
+  }
+  function setC(it, c) { S[it.key] = c ? 1 : 0; paint(it); persist(); if (!c && window.lcReq) setTimeout(lcReq, 30); }
+  function reg(key, title, el, head, dark) {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sc-btn ' + (dark ? 'sc-dark' : 'sc-light'); btn.title = 'លាក់ / បង្ហាញ';
+    const kids = [...head.children];
+    if (getComputedStyle(head).display !== 'flex') {
+      const w = document.createElement('div'); w.style.flex = '1'; w.style.minWidth = '0'; kids.forEach(k => w.appendChild(k)); head.appendChild(w);
+      head.style.display = 'flex'; head.style.alignItems = 'flex-start'; head.style.justifyContent = 'space-between'; head.style.gap = '8px'; head.appendChild(btn);
+    } else if (kids.length >= 2) {
+      const w = document.createElement('div'); w.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto'; kids.slice(1).forEach(k => w.appendChild(k)); w.appendChild(btn); head.appendChild(w);
+    } else { btn.style.marginLeft = 'auto'; head.appendChild(btn); }
+    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'sc-chip'; chip.textContent = title;
+    const it = { key, el, btn, chip }; btn.onclick = e => { e.stopPropagation(); setC(it, !S[key]); }; chip.onclick = () => setC(it, !S[key]);
+    items.push(it); paint(it); return it;
+  }
+  function init() {
+    const main = document.querySelector('main'); if (!main) return;
+    const isDark = h => /bg-tealbrand-900|bg-slate-800|from-slate-900/.test(h.className);
+    const txt = (el, d) => { const h = el.querySelector('h2,h3'); return h ? h.textContent.replace(/\s+/g, ' ').trim().slice(0, 26) : d; };
+    // 1) date/time + snapshot bar
+    const ctrl = main.querySelector('section'); 
+    if (ctrl && !ctrl.id) {
+      const head = document.createElement('div'); head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12px;font-weight:700;color:#115e59';
+      head.innerHTML = '<span>🗓 កំណត់ម៉ោងវិភាគ & Snapshot</span>'; ctrl.insertBefore(head, ctrl.firstChild); reg('ctrl', '🗓 ម៉ោង/Snapshot', ctrl, head, false);
+    }
+    // 2) live chart
+    const lc = document.getElementById('lc-card');
+    if (lc) {
+      const holder = lc.querySelector('#lc-chg').parentElement, btn = document.createElement('button'); btn.type = 'button'; btn.className = 'sc-btn sc-dark'; holder.appendChild(btn);
+      const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'sc-chip'; chip.textContent = '📈 ក្រាហ្វ Live';
+      const it = { key: 'chart', el: lc, btn, chip }; btn.onclick = () => setC(it, !S.chart); chip.onclick = () => setC(it, !S.chart); items.push(it); paint(it);
+    }
+    // 3) every other section / card
+    main.querySelectorAll('section').forEach((sec, i) => {
+      if (sec === ctrl || sec.id === 'lc-card') return;
+      const cards = sec.classList.contains('grid') ? [...sec.children] : [sec];
+      cards.forEach((card, j) => {
+        const head = card.firstElementChild; if (!head) return;
+        const key = sec.id || ('s' + i + '_' + j);
+        const nm = sec.id === 'lc-hist' ? '🕘 កំណត់ត្រាប្រវត្តិ' : card.querySelector('#news-list') ? '📰 ព័ត៌មាន' : card.querySelector('#mk-badge') ? '📊 ស្ថានភាពទីផ្សារ' : card.querySelector('#cmp-body') ? '⚖️ ប្រៀបធៀបតម្លៃ' : txt(card, 'ផ្នែក ' + (i + 1));
+        reg(key, nm, card, head, isDark(head));
+      });
+    });
+    // 4) dock
+    const dock = document.createElement('div'); dock.id = 'sc-dock'; dock.className = 'bg-white rounded-2xl shadow-sm border border-slate-200/90 px-3 py-2 flex flex-wrap items-center gap-1.5';
+    dock.innerHTML = '<span class="text-[11px] font-bold text-slate-600 mr-1">🧩 ផ្នែក៖</span>'; items.forEach(it => dock.appendChild(it.chip));
+    const mk = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sc-chip sc-all'; b.textContent = t; b.onclick = f; return b; };
+    const sp = document.createElement('span'); sp.style.flex = '1'; dock.appendChild(sp);
+    dock.appendChild(mk('លាក់ទាំងអស់', () => items.forEach(it => { S[it.key] = 1; paint(it); persist(); })));
+    dock.appendChild(mk('បង្ហាញទាំងអស់', () => { items.forEach(it => { S[it.key] = 0; paint(it); }); persist(); if (window.lcReq) setTimeout(lcReq, 30); }));
+    main.insertBefore(dock, main.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+  </script>
   <!-- Main Application Script -->
   <script>
     // Conversion factors: see CHI_PER_G / OZ_PER_G below
@@ -1714,19 +2232,21 @@
         ctx.fillStyle = '#94a3b8'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('មិនទាន់មានទិន្នន័យសម្រាប់ពេលនេះ', w / 2, h / 2); return;
       }
-      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+      const pw = w - pad.l - pad.r, phF = h - pad.t - pad.b, ph = PRO.priceH(phF); PRO.prepare(src);
       const bn = Math.max(20, Math.floor(pw / 9));
       let slots = Math.max(5, Math.round(bn / LC.z)); if (LC.z === 1 && LC.g === 'live') slots = Math.min(slots, Math.max(30, Math.ceil(src.length * 1.4)));
-      const n = Math.min(src.length, slots);
+      const fut = PRO.futSlots(); slots += fut;
+      const n = Math.min(src.length, slots - fut);
       LC.off = Math.max(0, Math.min(LC.off, src.length - n));
       const end = src.length - LC.off;
       const U = lcU(), vis = src.slice(end - n, end).map(c => ({ ...c, o: c.o * U, h: c.h * U, l: c.l * U, c: c.c * U })), area = LC.mode === 'area';
       let lo = Infinity, hi = -Infinity;
       vis.forEach(c => { lo = Math.min(lo, area ? c.c : c.l); hi = Math.max(hi, area ? c.c : c.h); });
+      { const ext = PRO.extent(U); if (ext) { lo = Math.min(lo, ext[0]); hi = Math.max(hi, ext[1]); } }
       const mid = (hi + lo) / 2, minR = mid * 0.0008; if (hi - lo < minR) { hi = mid + minR / 2; lo = mid - minR / 2; }
       const pv = (hi - lo) * 0.14 || 1; lo -= pv; hi += pv;
-      const st = pw / slots, X = i => pad.l + st * (i + (slots - n) + 0.5), Y = p => pad.t + (hi - p) / (hi - lo) * ph;
-      LC.view = { vis, n, lo, hi, st, X, Y };
+      const st = pw / slots, X = i => pad.l + st * (i + (slots - fut - n) + 0.5), Y = p => pad.t + (hi - p) / (hi - lo) * ph;
+      LC.view = { vis, n, lo, hi, st, X, Y, ph, phF, end, slots, fut, U, src };
 
       ctx.font = '10px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
       ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.fillStyle = 'rgba(203,213,225,.65)';
@@ -1741,7 +2261,7 @@
       const k = Math.max(1, Math.ceil(80 / st)); ctx.textAlign = 'center';
       for (let i = n - 1; i >= 0; i -= k) {
         const x = Math.round(X(i)) + 0.5;
-        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + phF); ctx.stroke();
         ctx.fillText(vis[i].lb || lcFmt(vis[i].t), X(i), h - pad.b / 2 + 2);
       }
 
@@ -1773,11 +2293,12 @@
       lcTag(ctx, formatNum(last.c, 2), w - pad.r + 2, ly, lcol, '#04201c');
       const dot = document.getElementById('lc-dot');
       dot.style.transform = `translate(${X(n - 1)}px,${ly}px)`; dot.style.display = '';
+      PRO.render(ctx, LC.view);
 
       // Hover: crosshair + glass tooltip
       const tip = document.getElementById('lc-tip'), hv = LC.hover;
       if (hv && hv.x >= pad.l && hv.x <= w - pad.r && hv.y >= pad.t && hv.y <= pad.t + ph) {
-        const i = Math.min(n - 1, Math.max(0, Math.floor((hv.x - pad.l) / st) - (slots - n))), c = vis[i], cx = X(i);
+        const i = Math.min(n - 1, Math.max(0, Math.floor((hv.x - pad.l) / st) - (slots - fut - n))), c = vis[i], cx = X(i);
         ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(cx - st / 2, pad.t, st, ph);
         ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(255,255,255,.45)';
         ctx.beginPath();
@@ -1804,7 +2325,7 @@
         let tx = hv.x + 18; if (tx + tw > w - 4) tx = hv.x - 18 - tw;
         tx = Math.max(4, tx);
         const ty = Math.min(h - th - 4, Math.max(4, hv.y - th / 2));
-        tip.style.transform = `translate(${tx}px,${ty}px)`; tip.style.opacity = 1;
+        tip.style.transform = `translate(${tx}px,${ty}px)`; tip.style.opacity = PRO.hideTip() ? 0 : 1;
       } else {
         tip.style.opacity = 0;
       }
@@ -1848,11 +2369,12 @@
       }).observe(wrap);
       const mv = e => { const r = cv.getBoundingClientRect(); LC.hover = { x: e.clientX - r.left, y: e.clientY - r.top }; lcReq(); };
       cv.addEventListener('pointermove', e => {
+        if (PRO.onMove(e)) { mv(e); return; }
         if (LC.drag !== null && e.buttons && LC.view) { const k = Math.trunc((e.clientX - LC.drag) / LC.view.st); if (k) { LC.off = Math.max(0, LC.off + k); LC.drag += k * LC.view.st; } }
         mv(e);
       });
-      cv.addEventListener('pointerdown', e => { LC.drag = e.clientX; mv(e); });
-      window.addEventListener('pointerup', () => { LC.drag = null; });
+      cv.addEventListener('pointerdown', e => { if (PRO.onDown(e)) { mv(e); return; } LC.drag = e.clientX; mv(e); });
+      window.addEventListener('pointerup', () => { PRO.onUp(); LC.drag = null; });
       cv.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); lcZoom(e.deltaY < 0 ? 1.25 : 0.8); } }, { passive: false });
       window.addEventListener('resize', renderSVGChart);
       ['pointerleave', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { LC.hover = null; lcReq(); }));
@@ -2062,7 +2584,7 @@
     }
 
     // ===== REAL market data =====
-    const PROXIES = [u => u, u => 'https://corsproxy.io/?url=' + encodeURIComponent(u), u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u)];
+    const PROXIES = [u => u, u => 'https://corsproxy.io/?url=' + encodeURIComponent(u), u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u)];
     async function getText(url) {
       let err;
       for (const w of PROXIES) { try { const r = await fetch(w(url), { signal: AbortSignal.timeout(8000) }); if (r.ok) return await r.text(); err = new Error('HTTP ' + r.status); } catch (e) { err = e; } }

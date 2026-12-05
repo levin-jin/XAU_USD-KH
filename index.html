@@ -514,9 +514,38 @@
         const pill = s => s > 0.2 ? ['📈 ជំរុញមាសឡើង', 'bg-emerald-100 text-emerald-800 border-emerald-200'] : s < -0.2 ? ['📉 សង្កត់មាសចុះ', 'bg-rose-100 text-rose-800 border-rose-200'] : ['⚖️ អព្យាក្រឹត', 'bg-slate-100 text-slate-700 border-slate-200'];
 
         /* --- fetch --- */
+        const DIAG = [];
+        const fmtD = dt => dt.toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const mkN = (t, u, src, ts) => ({ t: t.trim(), u, src, ts, d: fmtD(new Date(ts)) });
+        const splitSrc = t => { const m = t.match(/^(.*)\s+-\s+([^-]{2,40})$/); return m ? [m[1], m[2]] : [t, '']; };
+        const domName = d => d === 'gold.org' ? 'World Gold Council' : d.replace(/^www\./, '').replace(/\.(com|org|net|co\.uk|co|io|uk)$/, '');
+        const TRUST2 = new RegExp(TRUST.source + '|apnews|yahoo|fortune|usatoday|forbes|nasdaq|economictimes|livemint|business-standard|goldprice|mining', 'i');
+        /* Source 1: GDELT — supports CORS natively (no proxy needed) */
+        async function srcGdelt() {
+          const q = '(gold OR XAUUSD OR "gold price" OR bullion) (Fed OR dollar OR inflation OR "central bank" OR geopolitical OR yields OR payrolls) sourcelang:english';
+          const r = await fetch('https://api.gdeltproject.org/api/v2/doc/doc?query=' + encodeURIComponent(q) + '&mode=artlist&maxrecords=60&format=json&timespan=2d&sort=datedesc', { signal: AbortSignal.timeout(15000) });
+          if (!r.ok) throw new Error('HTTP ' + r.status); const txt = await r.text(); let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('limit/invalid'); }
+          return (j.articles || []).map(a => { const m = (a.seendate || '').match(/(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)/); if (!m || !a.title) return null; return mkN(a.title, a.url, domName(a.domain || ''), Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6])); }).filter(o => o && /gold|xau|bullion|precious/i.test(o.t));
+        }
+        /* Source 2: rss2json — converts Google News RSS to CORS-enabled JSON */
+        async function srcRss2json(q) {
+          const g = 'https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=en-US&gl=US&ceid=US:en';
+          const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(g), { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error('HTTP ' + r.status);
+          const j = await r.json(); if (j.status !== 'ok') throw new Error(j.message || 'rss2json');
+          return (j.items || []).map(i => { const [t, s] = splitSrc(i.title || ''), ts = Date.parse((i.pubDate || '').replace(' ', 'T') + 'Z'); return ts ? mkN(t, i.link, s || 'Google News', ts) : null; }).filter(Boolean);
+        }
+        /* Source 3: Google News RSS through public CORS proxies (least reliable) */
         async function fetchGN(q) {
           const x = await getText('https://news.google.com/rss/search?q=' + encodeURIComponent(q) + '&hl=en-US&gl=US&ceid=US:en'), doc = new DOMParser().parseFromString(x, 'text/xml');
-          return [...doc.querySelectorAll('item')].map(i => { const g = s => (i.querySelector(s) || {}).textContent || '', dt = new Date(g('pubDate')), src = g('source'); return { t: g('title').replace(/\s+-\s+[^-]+$/, '').trim(), u: g('link'), src, ts: +dt, d: dt.toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }; }).filter(o => o.t && o.ts);
+          return [...doc.querySelectorAll('item')].map(i => { const g = s => (i.querySelector(s) || {}).textContent || '', ts = +new Date(g('pubDate')), s = g('source'), [t] = splitSrc(g('title')); return ts ? mkN(t, g('link'), s, ts) : null; }).filter(Boolean);
+        }
+        async function gatherNews() {
+          DIAG.length = 0; const all = [], seen = new Set();
+          const add = (name, p) => p.then(list => { DIAG.push(name + ' ✓' + list.length); return list; }, e => { DIAG.push(name + ' ✗' + (e && e.message || 'error')); return []; });
+          const push = list => list.forEach(o => { const k = o.t.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 60); if (k && !seen.has(k)) { seen.add(k); all.push(o); } });
+          (await Promise.all([add('GDELT', srcGdelt()), add('rss2json', srcRss2json(NEWS_Q[0])), add('proxy', fetchGN(NEWS_Q[0]))])).forEach(push);
+          for (let i = 1; i < NEWS_Q.length && all.length < 10; i++) push(await add('rss2json#' + (i + 1), srcRss2json(NEWS_Q[i])));
+          return all;
         }
         async function trKm(text) {
           if (TR[text]) return TR[text];
@@ -573,8 +602,8 @@
           const drivers = th.slice(0, 5).map(x => ({ name: THN[x.k], dir: x.net > 0.15 ? 1 : x.net < -0.15 ? -1 : 0, why: x.n + ' ព័ត៌មាន' }));
           const dtxt = dir === 'bullish' ? 'ទំនោរឡើង' : dir === 'bearish' ? 'ទំនោរចុះ' : 'មិនទាន់ច្បាស់ (Sideways)';
           const tops = drivers.slice(0, 2).map(d => `${d.name} (${d.dir > 0 ? 'ជំរុញឡើង' : d.dir < 0 ? 'សង្កត់ចុះ' : 'អព្យាក្រឹត'})`).join(' និង ');
-          let s = `ពីព័ត៌មានអន្តរជាតិ ${LV.length} ចំណងជើងថ្មីៗ ទីផ្សារមាសមាន <b>${dtxt}</b>${tops ? ' ដោយមានកត្តាសំខាន់គឺ ' + tops : ''}។`;
-          if (cx.price !== null && cx.chg !== null) { const agree = (bias > 0.12 && cx.chg > 0.1) || (bias < -0.12 && cx.chg < -0.1); const opp = (bias > 0.12 && cx.chg < -0.3) || (bias < -0.12 && cx.chg > 0.3); s += ` តម្លៃបច្ចុប្បន្ន $${cx.price.toLocaleString('en-US')} (${cx.chg >= 0 ? '+' : ''}${cx.chg}%) ${agree ? '<b>ស្របគ្នា</b>នឹងទិសដៅព័ត៌មាន ➜ សញ្ញាមានភាពជឿជាក់ជាង។' : opp ? '<b>ផ្ទុយគ្នា</b>នឹងទិសដៅព័ត៌មាន ➜ ប្រយ័ត្នការបញ្ច្រាស ឬទីផ្សារបានគិតទុកមុនរួចហើយ។' : 'មិនទាន់បញ្ជាក់ទិសដៅច្បាស់។'}`; }
+          let s = !LV.length ? '⚠️ មិនទាន់ទាញបានព័ត៌មាន — វិភាគតាមការប្រែប្រួលតម្លៃ និងម៉ូដែល ML លើក្រាហ្វតែប៉ុណ្ណោះ។' : `ពីព័ត៌មានអន្តរជាតិ ${LV.length} ចំណងជើងថ្មីៗ ទីផ្សារមាសមាន <b>${dtxt}</b>${tops ? ' ដោយមានកត្តាសំខាន់គឺ ' + tops : ''}។`;
+          if (LV.length && cx.price !== null && cx.chg !== null) { const agree = (bias > 0.12 && cx.chg > 0.1) || (bias < -0.12 && cx.chg < -0.1); const opp = (bias > 0.12 && cx.chg < -0.3) || (bias < -0.12 && cx.chg > 0.3); s += ` តម្លៃបច្ចុប្បន្ន $${cx.price.toLocaleString('en-US')} (${cx.chg >= 0 ? '+' : ''}${cx.chg}%) ${agree ? '<b>ស្របគ្នា</b>នឹងទិសដៅព័ត៌មាន ➜ សញ្ញាមានភាពជឿជាក់ជាង។' : opp ? '<b>ផ្ទុយគ្នា</b>នឹងទិសដៅព័ត៌មាន ➜ ប្រយ័ត្នការបញ្ច្រាស ឬទីផ្សារបានគិតទុកមុនរួចហើយ។' : 'មិនទាន់បញ្ជាក់ទិសដៅច្បាស់។'}`; }
           if (cx.pUp !== null) s += ` ម៉ូដែល ML លើក្រាហ្វ ផ្តល់ឱកាសឡើង ${Math.round(cx.pUp * 100)}%។`;
           return { mode: 'local', dir, conf, summary: s, drivers, bull: ['Fed ផ្តល់សញ្ញាផ្អាក ឬបន្ធូរអត្រាការប្រាក់', 'ដុល្លារ និងទិន្នផល US10Y ធ្លាក់ចុះ', 'ភាពតានតឹងភូមិសាស្ត្រ ឬហានិភ័យសេដ្ឋកិច្ចកើនឡើង (Safe-haven)', 'ធនាគារកណ្តាល / ETF បន្តទិញមាស'], bear: ['ទិន្នន័យការងារ / អតិផរណាខ្លាំងជាងរំពឹង ➜ Fed តឹងបន្ត', 'ដុល្លារ និងទិន្នផលសញ្ញាប័ណ្ណកើនឡើង', 'ហូរចេញពី ETF ឬការលក់យកចំណេញ', 'ធ្លាក់ទម្លុះកម្រិត Support សំខាន់លើក្រាហ្វ'], watch: ['ទិន្នន័យ NFP / CPI / PCE របស់អាមេរិក', 'សុន្ទរកថារបស់មន្ត្រី Fed និងកិច្ចប្រជុំ FOMC', 'សន្ទស្សន៍ដុល្លារ DXY និង US10Y', ...th.slice(0, 2).map(x => 'ប្រធានបទក្តៅ៖ ' + THN[x.k])] };
         }
@@ -599,7 +628,7 @@
             <div class="text-[10px] text-slate-400">⚠️ ការវិភាគស្វ័យប្រវត្តិពីចំណងជើងព័ត៌មាន មិនមែនជាយោបល់វិនិយោគ ឬការធានាទេ។ ទីផ្សារអាចផ្លាស់ប្តូរភ្លាមៗ។</div>`;
         }
         window.aiNewsRun = async force => {
-          if (aiBusy || !LV.length) return; const sig = LV.slice(0, 6).map(o => o.ts).join(','), key = (() => { try { return localStorage.getItem(AIK) || ''; } catch (e) { return ''; } })();
+          if (aiBusy) return; const sig = LV.slice(0, 6).map(o => o.ts).join(','), key = (() => { try { return localStorage.getItem(AIK) || ''; } catch (e) { return ''; } })();
           const local = localAnalysis(); if (!key) { renderAIN(local); aiSig = sig; return; }
           if (!force && sig === aiSig && Date.now() - aiAt < 900000) return; aiBusy = true; renderAIN(local, '⏳ កំពុងសួរ Claude AI…');
           try { const r = await claudeAnalysis(key); renderAIN(r); aiSig = sig; aiAt = Date.now(); } catch (e) { renderAIN(local, '⚠️ Claude AI មិនដំណើរការ (' + esc(e.message) + ') — បង្ហាញ Local AI ជំនួស។ ពិនិត្យ API Key / អ៊ីនធឺណិត។'); }
@@ -612,18 +641,18 @@
         /* --- main refresh --- */
         window.newsLive = async () => {
           if (busy) return; busy = true; const st = $('news-st'), btn = $('news-refresh'); if (btn) { btn.disabled = true; btn.textContent = '… កំពុងទាញ'; }
-          const res = await Promise.allSettled(NEWS_Q.map(fetchGN)), all = [], seen = new Set(); let err = null;
-          res.forEach(r => { if (r.status === 'fulfilled') r.value.forEach(o => { const k = o.t.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 60); if (!seen.has(k)) { seen.add(k); all.push(o); } }); else err = r.reason; });
+          const all = await gatherNews(), err = all.length ? null : new Error(DIAG.join(' | '));
+          if (st) st.title = DIAG.join(' | ');
           if (all.length) {
-            let pick = all.filter(o => TRUST.test(o.src)); if (pick.length < 5) pick = all;
+            let pick = all.filter(o => TRUST2.test(o.src)); if (pick.length < 5) pick = all;
             const old = Object.fromEntries(LV.map(o => [o.t, o.km]));
             LV = pick.sort((a, b) => b.ts - a.ts).slice(0, 10).map(o => ({ ...o, km: old[o.t] || TR[o.t] || '', sc: scoreT(o.t), th: themesOf(o.t) }));
             try { localStorage.setItem(NK, JSON.stringify({ at: Date.now(), LV })); } catch (e) {}
-            st.dataset.base = '✅ ធ្វើបច្ចុប្បន្នភាព ' + hhmm(Date.now()) + ' • ' + LV.length + ' ព័ត៌មាន'; paintLive(); aiNewsRun(false); translateAll().then(() => { try { localStorage.setItem(NK, JSON.stringify({ at: Date.now(), LV })); } catch (e) {} });
+            st.dataset.base = '✅ ធ្វើបច្ចុប្បន្នភាព ' + hhmm(Date.now()) + ' • ' + LV.length + ' ព័ត៌មាន (' + DIAG.filter(x => x.includes('✓') && !x.endsWith('✓0')).map(x => x.split(' ')[0]).join('+') + ')'; paintLive(); aiNewsRun(false); translateAll().then(() => { try { localStorage.setItem(NK, JSON.stringify({ at: Date.now(), LV })); } catch (e) {} });
           } else {
             let c = null; try { c = JSON.parse(localStorage.getItem(NK) || 'null'); } catch (e) {}
             if (c && c.LV && c.LV.length) { LV = c.LV; paintLive(); aiNewsRun(false); st.dataset.base = '⚠️ ទាញថ្មីមិនបាន — បង្ហាញ cache ម៉ោង ' + hhmm(c.at); }
-            else { st.dataset.base = err ? '⚠️ មិនអាចទាញព័ត៌មាន (Proxy/អ៊ីនធឺណិត) — ចុច ⟳ ម្តងទៀត' : 'គ្មានព័ត៌មាន'; $('ai-news-body').innerHTML = '<div class="text-slate-400">រង់ចាំព័ត៌មានដើម្បីវិភាគ…</div>'; }
+            else { st.dataset.base = '⚠️ ទាញព័ត៌មានមិនបាន — ' + DIAG.join(' | ') + ' • សូមពិនិត្យអ៊ីនធឺណិត/VPN/Ad-block រួចចុច ⟳'; aiNewsRun(false); }
           }
           nextAt = Date.now() + NEWS_EVERY; tickNext(); busy = false; if (btn) { btn.disabled = false; btn.textContent = '⟳ ធ្វើឱ្យថ្មី'; }
         };

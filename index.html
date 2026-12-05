@@ -435,14 +435,16 @@
             <div class="font-bold text-sm text-indigo-900 flex items-center">🤖 AI វិភាគទីផ្សារមាស (ពីព័ត៌មានអន្តរជាតិ)<span id="ai-mode" class="text-[10px] font-semibold rounded-full px-2 py-0.5 border ml-2 bg-slate-100 text-slate-600 border-slate-300">⚙️ Local AI</span></div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="aiNewsRun(true)" class="sc-btn sc-light">⟳ វិភាគឡើងវិញ</button>
-              <button type="button" onclick="aiKeyToggle()" class="sc-btn sc-light" title="ភ្ជាប់ Claude API ដើម្បីវិភាគស៊ីជម្រៅ">⚙ Claude API</button>
+              <button type="button" onclick="aiKeyToggle()" class="sc-btn sc-light" title="ភ្ជាប់ AI ឥតគិតថ្លៃ (Gemini/Groq) ដើម្បីវិភាគស៊ីជម្រៅ">⚙ AI ឥតគិតថ្លៃ</button>
               <button type="button" class="sc-btn sc-light" onclick="const e=document.getElementById('ai-news-body');const h=e.classList.toggle('hidden');this.textContent=h?'▸ បង្ហាញ':'▾ លាក់'">▾ លាក់</button>
             </div>
           </div>
           <div id="ai-key-box" class="hidden rounded-xl border border-indigo-200 bg-white/80 p-3 text-[11px] space-y-2">
-            <div class="text-slate-600">បញ្ចូល <b>Anthropic API Key</b> របស់អ្នក ដើម្បីឱ្យ Claude AI ពិតប្រាកដវិភាគព័ត៌មាន។ (បើគ្មាន ប្រព័ន្ធប្រើ Local AI ក្នុង Browser ដែលវិភាគតាមពាក្យគន្លឹះ)</div>
-            <div class="flex flex-wrap gap-2"><input id="ai-key-in" type="password" placeholder="sk-ant-..." autocomplete="off" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-xs" /><button type="button" onclick="aiKeySave()" class="sc-btn sc-light !bg-indigo-600 !text-white">រក្សាទុក</button><button type="button" onclick="aiKeyClear()" class="sc-btn sc-light">លុប Key</button></div>
-            <div class="text-[10px] text-amber-700">🔒 Key រក្សាទុកក្នុង Browser របស់អ្នកតែប៉ុណ្ណោះ (localStorage) ហើយផ្ញើទៅ api.anthropic.com ដោយផ្ទាល់។ កុំប្រើលើកុំព្យូទ័រសាធារណៈ ឬចែករំលែកឯកសារ HTML នេះទាំង Key។ ការហៅ API គិតថ្លៃតាមការប្រើ។</div>
+            <div class="text-slate-700"><b>✅ មិនចាំបាច់មាន Key ក៏អាចវិភាគបានដែរ</b> — ប្រព័ន្ធមាន <b>Local AI</b> ឥតគិតថ្លៃដំណើរការក្នុង Browser ស្រាប់ហើយ។ បើចង់បានការវិភាគស៊ីជម្រៅដូច AI ពិតប្រាកដ សូមភ្ជាប់ AI ឥតគិតថ្លៃមួយខាងក្រោម (ស្រេចចិត្ត)៖</div>
+            <div class="flex flex-wrap gap-2 items-center"><select id="ai-prov" onchange="aiProvChange()" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white"><option value="gemini">Google Gemini — ឥតគិតថ្លៃ (ណែនាំ)</option><option value="groq">Groq — ឥតគិតថ្លៃ</option><option value="claude">Claude — បង់ប្រាក់</option></select></div>
+            <div id="ai-key-hint" class="text-slate-600 leading-relaxed"></div>
+            <div class="flex flex-wrap gap-2"><input id="ai-key-in" type="password" placeholder="AIza..." autocomplete="off" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-xs" /><button type="button" onclick="aiKeySave()" class="sc-btn sc-light !bg-indigo-600 !text-white">រក្សាទុក</button><button type="button" onclick="aiKeyClear()" class="sc-btn sc-light">លុប Key</button></div>
+            <div class="text-[10px] text-amber-700">🔒 Key រក្សាទុកក្នុង Browser របស់អ្នកតែប៉ុណ្ណោះ (localStorage) ហើយផ្ញើទៅអ្នកផ្តល់សេវាដោយផ្ទាល់។ កុំប្រើលើកុំព្យូទ័រសាធារណៈ។ កូតាឥតគិតថ្លៃមានដែនកំណត់ ហើយអាចប្រែប្រួលតាមគណនី/តំបន់។ AI នឹងជួយសង្ខេបអត្ថបទពេញផងដែរ។</div>
           </div>
           <div id="ai-news-body" class="text-xs text-slate-700 space-y-2">⏳ កំពុងទាញព័ត៌មាន និងវិភាគ…</div>
         </div>
@@ -571,11 +573,66 @@
           el.innerHTML = LV.length ? LV.slice(0, 8).map((o, i) => { const p = pill(o.sc); return `<article onclick="newsOpen(${i})" class="cursor-pointer border border-white/80 bg-white/55 backdrop-blur-md shadow-sm rounded-2xl p-3.5 flex flex-col gap-1.5 hover:bg-white/80 hover:shadow-md transition"><div class="flex items-center justify-between text-[10px] gap-2"><span class="bg-amber-500 text-slate-900 font-bold px-2 py-0.5 rounded-md">${esc(o.src || 'News')}</span><span class="font-mono text-slate-400 text-right">${o.d} • ${agoK(Date.now() - o.ts)}</span></div><span class="self-start text-[10px] font-bold px-2 py-0.5 rounded-full border ${p[1]}">${p[0]}</span><h4 class="font-bold text-sm text-slate-900 leading-snug">${o.km ? esc(o.km) : (o.kmFail ? esc(o.t) : '<span class="text-slate-400 font-normal">⏳ កំពុងបកប្រែជាខ្មែរ…</span>')}</h4><p class="text-[11px] text-slate-500 leading-snug">${esc(o.t)}</p>${o.th.length ? `<div class="flex flex-wrap gap-1">${o.th.map(k => `<span class="text-[9px] bg-teal-50 text-teal-700 border border-teal-200 rounded px-1.5 py-0.5">${THN[k]}</span>`).join('')}</div>` : ''}<span class="text-[11px] font-semibold text-amber-700 mt-auto">ចុចអានលម្អិត →</span></article>`; }).join('') : '<div class="text-xs text-slate-400 md:col-span-2">មិនមានព័ត៌មានទេ — ចុច ⟳ ម្តងទៀត</div>';
           paintSent();
         }
-        window.newsOpen = i => {
-          const o = LV[i], m = $('news-modal'), md = $('news-md'); if (!o) return;
+        /* ===== v14: full-article reader (fetch → summary → Khmer) ===== */
+        let artTok = 0; const ART = {};
+        const BOIL = /cookie|subscribe|sign up|sign in|log in|newsletter|advertisement|all rights reserved|privacy policy|terms of use|follow us|click here|read more|related:|©|copyright|skip to|share this|whatsapp|facebook|twitter|linkedin|download the app|disclaimer|by clicking/i;
+        const STOP = new Set('the a an and or but of to in on at for from with by as is are was were be been it its this that these those has have had will would can could may might not no than then so if about after before over under into out up down more most also said says say per via amid while which who whom what when where how'.split(' '));
+        async function fetchArticle(url) {
+          let raw = '';
+          try { const r = await fetch('https://r.jina.ai/' + url, { signal: AbortSignal.timeout(22000), headers: { Accept: 'text/plain' } }); if (r.ok) raw = await r.text(); } catch (e) {}
+          let paras = raw ? cleanMd(raw) : [];
+          if (paras.join(' ').length < 600) { try { const html = await getText(url), d = new DOMParser().parseFromString(html, 'text/html'); const p2 = [...d.querySelectorAll('article p, main p, p')].map(p => p.textContent.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 70 && !BOIL.test(t)); if (p2.join(' ').length > paras.join(' ').length) paras = p2; } catch (e) {} }
+          return dedupe(paras).slice(0, 40);
+        }
+        const dedupe = a => { const s = new Set(); return a.filter(x => { const k = x.slice(0, 50); if (s.has(k)) return false; s.add(k); return true; }); };
+        function cleanMd(t) {
+          t = t.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/[*_`>#]+/g, ' ');
+          return t.split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(l => l.length >= 70 && /[.!?"”]$|[.!?]\s/.test(l) && !BOIL.test(l) && !/^(Title|URL Source|Published Time|Markdown Content):/i.test(l));
+        }
+        const sentsOf = paras => paras.join(' ').split(/(?<=[.!?])\s+(?=[A-Z$"“0-9])/).map(s => s.trim()).filter(s => s.length >= 45 && s.length <= 340);
+        function summarize(paras, title, n = 6) {
+          const S = sentsOf(paras); if (S.length <= n) return S;
+          const freq = {}; S.concat([title]).forEach(s => s.toLowerCase().match(/[a-z$%0-9.,]+/g).forEach(w => { w = w.replace(/[.,]+$/, ''); if (w.length > 2 && !STOP.has(w)) freq[w] = (freq[w] || 0) + 1; }));
+          const tw = new Set((title.toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !STOP.has(w)));
+          const sc = S.map((s, i) => { const ws = (s.toLowerCase().match(/[a-z$%0-9.,]+/g) || []).map(w => w.replace(/[.,]+$/, '')).filter(w => w.length > 2 && !STOP.has(w)); let v = ws.reduce((a, w) => a + (freq[w] || 0) + (tw.has(w) ? 3 : 0), 0) / Math.pow(ws.length || 1, 0.7); if (/\$\s?\d|\d+(\.\d+)?%|ounce|fed|dollar|yield|inflation|rate|central bank|etf|payroll|forecast|expect/i.test(s)) v *= 1.25; if (i < 3) v *= 1.3; return { s, i, v }; });
+          return sc.sort((a, b) => b.v - a.v).slice(0, n).sort((a, b) => a.i - b.i).map(x => x.s);
+        }
+        const figs = paras => { const t = paras.join(' '), a = new Set(); (t.match(/\$\s?\d[\d,]*(\.\d+)?(\s?(billion|million|trillion|bn|m))?|\d+(\.\d+)?\s?%|\d[\d,]*(\.\d+)?\s?(tonnes|tons|ounces?|oz)\b/gi) || []).forEach(x => { if (a.size < 8) a.add(x.trim().replace(/[,.]+$/, '')); }); return [...a]; };
+        const IMPACT = { fed: ['ការរំពឹង Fed តឹង/ដំឡើងអត្រា ធ្វើឱ្យមាស (មិនបង់ការប្រាក់) ថយទាក់ទាញ — ផ្ទុយទៅវិញ បើ Fed បន្ធូរ មាសនឹងចំណេញ', 'Fed'], usd: ['ដុល្លារ/ទិន្នផលសញ្ញាប័ណ្ណកើន ➜ មាសថ្លៃសម្រាប់អ្នកទិញរូបិយវត្ថុផ្សេង ហើយលុយហូរទៅទ្រព្យមានការប្រាក់; ធ្លាក់ចុះ ➜ ជួយមាស', 'ដុល្លារ'], inf: ['អតិផរណាជះឥទ្ធិពលពីរផ្លូវ៖ ជួយតម្រូវការមាសជាអាវការពារតម្លៃ តែអាចធ្វើឱ្យ Fed តឹងអត្រា (សង្កត់មាស)', 'អតិផរណា'], job: ['ទិន្នន័យការងារខ្លាំង ➜ Fed មានហេតុតឹងអត្រា (សង្កត់មាស); ទិន្នន័យខ្សោយ ➜ ជួយមាស', 'ការងារ'], geo: ['ភាពតានតឹងភូមិសាស្ត្រ/ពាណិជ្ជកម្មជំរុញតម្រូវការមាសជាទ្រព្យសុវត្ថិភាព (Safe-haven)', 'ភូមិសាស្ត្រ'], cb: ['ធនាគារកណ្តាល/ETF ទិញមាសបន្ត ជួយទ្រតម្លៃមាស; ការលក់ចេញ ➜ សង្កត់តម្លៃ', 'ធនាគារកណ្តាល'], tec: ['កម្រិតបច្ចេកទេសសំខាន់ (Support/Resistance) អាចធ្វើឱ្យតម្លៃប្រែប្រួលលឿននៅពេលទម្លុះ', 'បច្ចេកទេស'] };
+        async function trList(arr, onEach) { const out = new Array(arr.length); let i = 0; const w = async () => { while (i < arr.length) { const k = i++; try { out[k] = await trKm(arr[k]); } catch (e) { out[k] = null; } onEach && onEach(out); } }; await Promise.all([w(), w(), w()]); return out; }
+        window.newsOpen = async i => {
+          const o = LV[i], m = $('news-modal'), md = $('news-md'); if (!o) return; const tok = ++artTok;
           const sk = o.sc > 0.2 ? 'bull' : o.sc < -0.2 ? 'bear' : 'neu';
           md.innerHTML = modal(o.src || 'News', agoK(Date.now() - o.ts), sk, o.km || o.t, o.th.length ? 'ប្រធានបទទាក់ទង៖ ' + o.th.map(k => THN[k]).join(' • ') : '', [`<b>ចំណងជើងដើម (EN)៖</b> ${esc(o.t)}`], o.u, 'ការបកប្រែខ្មែរជាស្វ័យប្រវត្តិដោយម៉ាស៊ីន (អាចមិនសុក្រិត) • ស្លាកទំនោរគណនាតាមពាក្យគន្លឹះ — សូមអានប្រភពដើមដើម្បីផ្ទៀងផ្ទាត់');
+          const h3 = md.querySelector('h3'); h3.insertAdjacentHTML('afterend', '<div id="art-box" class="space-y-3"><div class="text-xs text-slate-500">⏳ កំពុងទាញអត្ថបទពេញ និងសង្ខេបជាខ្មែរ… (អាចចំណាយពេល ១០–៣០ វិនាទី)</div></div>');
           m.classList.remove('hidden'); m.classList.add('flex');
+          const box = () => (artTok === tok ? $('art-box') : null);
+          let paras = ART[o.u]; if (!paras) { paras = await fetchArticle(o.u); ART[o.u] = paras; }
+          if (!box()) return;
+          const imp = (o.th || []).filter(k => IMPACT[k]).map(k => `<li><b>${IMPACT[k][1]}៖</b> ${IMPACT[k][0]}</li>`).join('');
+          const impHtml = imp ? `<div class="rounded-xl border border-teal-200 bg-teal-50/60 p-3"><div class="font-bold text-teal-800 text-[12px] mb-1">📊 ផលប៉ះពាល់ដែលអាចមានលើតម្លៃមាស</div><ul class="list-disc pl-4 space-y-1 text-[12px] text-slate-700">${imp}</ul><div class="text-[10px] text-slate-400 mt-1">ការពន្យល់ទូទៅតាមប្រធានបទ មិនមែនការព្យាករពិសេសសម្រាប់អត្ថបទនេះទេ</div></div>` : '';
+          if (paras.join(' ').length < 500) { box().innerHTML = `<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-[12px] text-amber-900">⚠️ មិនអាចទាញអត្ថបទពេញបានទេ (គេហទំព័រការពារ/Paywall ឬបណ្តាញរារាំង)។ សូមចុច <b>អានអត្ថបទដើម</b> ឬ <b>Google Translate</b> ខាងក្រោម។</div>${impHtml}`; return; }
+          const fg = figs(paras), figHtml = fg.length ? `<div><div class="font-bold text-slate-700 text-[12px] mb-1">🔢 ចំនួនសំខាន់ៗក្នុងអត្ថបទ</div><div class="flex flex-wrap gap-1.5">${fg.map(x => `<span class="font-mono text-[11px] bg-slate-100 border border-slate-200 rounded-lg px-2 py-0.5">${esc(x)}</span>`).join('')}</div></div>` : '';
+          let sumHtml = '', mode = '';
+          if (llmReady()) {
+            try { const a = await llm('អ្នកជួយសង្ខេបអត្ថបទព័ត៌មានហិរញ្ញវត្ថុ/មាស។ សរសេរជាភាសាខ្មែរងាយយល់ ជា JSON តែមួយ៖ {"summary":["៥-៧ ចំណុចសង្ខេបសំខាន់ៗតាមលំដាប់អត្ថបទ"],"impact":"ផលប៉ះពាល់លើតម្លៃមាស ២-៣ ប្រយោគ","caveat":"ចំណុចត្រូវប្រយ័ត្ន ១ ប្រយោគ"}។ ផ្អែកលើអត្ថបទប៉ុណ្ណោះ កុំបន្ថែមព័ត៌មានក្រៅ ហើយរក្សាតួលេខឱ្យត្រឹមត្រូវ។', 'ចំណងជើង: ' + o.t + '\n\nអត្ថបទ:\n' + paras.join('\n').slice(0, 9000), true);
+              if (!box()) return; mode = PNAME[cfg().prov] || 'AI';
+              sumHtml = `<div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3"><div class="font-bold text-indigo-800 text-[12px] mb-1">📝 សង្ខេបអត្ថបទ (ដោយ ${esc(mode)})</div><ul class="list-disc pl-4 space-y-1 text-[13px] text-slate-800 leading-relaxed">${(a.summary || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${a.impact ? `<div class="mt-2 text-[12px] text-slate-700"><b>📊 ផលប៉ះពាល់៖</b> ${esc(a.impact)}</div>` : ''}${a.caveat ? `<div class="mt-1 text-[11px] text-amber-700">⚠️ ${esc(a.caveat)}</div>` : ''}</div>`; box().innerHTML = sumHtml + figHtml + (a.impact ? '' : impHtml) + fullBtn(); return finish(tok, paras);
+            } catch (e) { /* fall through to free mode */ }
+          }
+          const sums = summarize(paras, o.t, 6);
+          box().innerHTML = `<div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3"><div class="font-bold text-indigo-800 text-[12px] mb-1">📝 សង្ខេបអត្ថបទ (ដកស្រង់ចំណុចសំខាន់ + បកដោយម៉ាស៊ីន)</div><ul id="art-sum" class="list-disc pl-4 space-y-1.5 text-[13px] text-slate-800 leading-relaxed">${sums.map(s => `<li class="text-slate-400">⏳ ${esc(s.slice(0, 60))}…</li>`).join('')}</ul></div>${figHtml}${impHtml}${fullBtn()}`;
+          finish(tok, paras);
+          trList(sums, out => { const ul = $('art-sum'); if (!ul || artTok !== tok) return; ul.innerHTML = sums.map((s, k) => out[k] ? `<li>${esc(out[k])}<div class="text-[10px] text-slate-400 mt-0.5">${esc(s)}</div></li>` : `<li class="text-slate-600">${esc(s)}</li>`).join(''); });
+        };
+        const fullBtn = () => '<div><button type="button" id="art-full-btn" onclick="artFull()" class="w-full py-2 rounded-xl text-sm font-bold border border-teal-300 text-teal-800 bg-teal-50 hover:bg-teal-100">📖 បកប្រែអត្ថបទពេញជាខ្មែរ</button><div id="art-full" class="mt-2 space-y-2 text-[13px] text-slate-700 leading-relaxed max-h-80 overflow-auto"></div></div>';
+        const finish = (tok, paras) => { ART.cur = paras; };
+        window.artFull = async () => {
+          const paras = (ART.cur || []).slice(0, 18), tok = artTok, btn = $('art-full-btn'), out = $('art-full'); if (!out) return; btn.disabled = true; btn.textContent = '⏳ កំពុងបកប្រែ…';
+          out.innerHTML = paras.map(p => `<p class="text-slate-400">⏳ ${esc(p.slice(0, 50))}…</p>`).join('');
+          const chunks = paras.flatMap(p => p.length > 900 ? p.match(/.{1,850}(\s|$)/g) : [p]);
+          await trList(chunks, res => { const el = $('art-full'); if (!el || artTok !== tok) return; el.innerHTML = chunks.map((c, k) => `<p>${res[k] ? esc(res[k]) : '<span class="text-slate-500">' + esc(c) + '</span>'}</p>`).join(''); });
+          if ($('art-full-btn')) { $('art-full-btn').textContent = '✅ បកប្រែរួច (ដោយម៉ាស៊ីន — អាចមិនសុក្រិត)'; }
         };
         window.newsClose = () => { const m = $('news-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
         document.addEventListener('keydown', e => { if (e.key === 'Escape') newsClose(); });
@@ -607,17 +664,10 @@
           if (cx.pUp !== null) s += ` ម៉ូដែល ML លើក្រាហ្វ ផ្តល់ឱកាសឡើង ${Math.round(cx.pUp * 100)}%។`;
           return { mode: 'local', dir, conf, summary: s, drivers, bull: ['Fed ផ្តល់សញ្ញាផ្អាក ឬបន្ធូរអត្រាការប្រាក់', 'ដុល្លារ និងទិន្នផល US10Y ធ្លាក់ចុះ', 'ភាពតានតឹងភូមិសាស្ត្រ ឬហានិភ័យសេដ្ឋកិច្ចកើនឡើង (Safe-haven)', 'ធនាគារកណ្តាល / ETF បន្តទិញមាស'], bear: ['ទិន្នន័យការងារ / អតិផរណាខ្លាំងជាងរំពឹង ➜ Fed តឹងបន្ត', 'ដុល្លារ និងទិន្នផលសញ្ញាប័ណ្ណកើនឡើង', 'ហូរចេញពី ETF ឬការលក់យកចំណេញ', 'ធ្លាក់ទម្លុះកម្រិត Support សំខាន់លើក្រាហ្វ'], watch: ['ទិន្នន័យ NFP / CPI / PCE របស់អាមេរិក', 'សុន្ទរកថារបស់មន្ត្រី Fed និងកិច្ចប្រជុំ FOMC', 'សន្ទស្សន៍ដុល្លារ DXY និង US10Y', ...th.slice(0, 2).map(x => 'ប្រធានបទក្តៅ៖ ' + THN[x.k])] };
         }
-        async function claudeAnalysis(key) {
-          const cx = chartCtx(), now = Date.now(), payload = { price_usd_per_oz: cx.price, change_pct_today: cx.chg, ml_prob_up: cx.pUp, headlines: LV.slice(0, 10).map(o => ({ title: o.t, source: o.src, hours_ago: +((now - o.ts) / 36e5).toFixed(1), keyword_score: +o.sc.toFixed(2) })) };
-          const sys = 'អ្នកជាអ្នកវិភាគទីផ្សារមាស (XAU/USD)។ ផ្អែកលើចំណងជើងព័ត៌មានអន្តរជាតិ និងតម្លៃដែលផ្តល់ឱ្យ ចូរវិភាគទិសដៅមាសរយៈពេលខ្លី (ម៉ោង-ថ្ងៃ) និងកត្តាអនាគត។ ឆ្លើយជាភាសាខ្មែរទាំងអស់ ហើយឆ្លើយជា JSON តែមួយប៉ុណ្ណោះ គ្មានអត្ថបទផ្សេង គ្មាន markdown ជាមួយ schema៖ {"dir":"bullish|bearish|neutral","conf":50-90,"summary":"3-4 ប្រយោគ","drivers":[{"name":"","dir":1|0|-1,"why":""}],"bull":["3-4 ចំណុច"],"bear":["3-4 ចំណុច"],"watch":["3-4 ចំណុច"]}។ កុំបង្កើតតួលេខ ឬព្រឹត្តិការណ៍ដែលមិនមានក្នុងទិន្នន័យ។ ត្រូវបញ្ជាក់ភាពមិនប្រាកដប្រជា។ មិនមែនជាយោបល់វិនិយោគ។';
-          const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: AIM, max_tokens: 1200, system: sys, messages: [{ role: 'user', content: JSON.stringify(payload) }] }) });
-          if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(), txt = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('').replace(/```json|```/g, '').trim(), a = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-          return { mode: 'claude', dir: a.dir, conf: clamp(+a.conf || 60, 50, 92), summary: esc(a.summary || ''), drivers: (a.drivers || []).map(d => ({ name: esc(d.name), dir: +d.dir || 0, why: esc(d.why || '') })), bull: (a.bull || []).map(esc), bear: (a.bear || []).map(esc), watch: (a.watch || []).map(esc) };
-        }
         function renderAIN(r, note) {
           const b = $('ai-news-body'), md = $('ai-mode'); if (!b) return;
           const cl = r.dir === 'bullish' ? ['📈 AI ព្យាករ៖ ទំនោរឡើង', 'bg-emerald-100 text-emerald-800 border-emerald-300'] : r.dir === 'bearish' ? ['📉 AI ព្យាករ៖ ទំនោរចុះ', 'bg-rose-100 text-rose-800 border-rose-300'] : ['⚖️ AI ព្យាករ៖ មិនទាន់ច្បាស់', 'bg-amber-100 text-amber-800 border-amber-300'];
-          md.textContent = r.mode === 'claude' ? '✨ Claude AI' : '⚙️ Local AI (ក្នុង Browser)'; md.className = 'text-[10px] font-semibold rounded-full px-2 py-0.5 border ml-2 ' + (r.mode === 'claude' ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-slate-100 text-slate-600 border-slate-300');
+          md.textContent = r.mode === 'local' ? '⚙️ Local AI (ក្នុង Browser • ឥតគិតថ្លៃ)' : '✨ ' + r.mode; md.className = 'text-[10px] font-semibold rounded-full px-2 py-0.5 border ml-2 ' + (r.mode !== 'local' ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-slate-100 text-slate-600 border-slate-300');
           const li = a => (a || []).map(x => `<li>${x}</li>`).join('');
           b.innerHTML = `<div class="flex flex-wrap items-center gap-2"><span class="px-3 py-1.5 rounded-xl font-bold text-sm border ${cl[1]}">${cl[0]}</span><span class="text-[11px] text-slate-500">កម្លាំងសញ្ញា ${r.conf}% • ធ្វើបច្ចុប្បន្នភាព ${hhmm(Date.now())}</span></div>
             <p class="text-[13px] leading-relaxed text-slate-800">${r.summary}</p>
@@ -627,16 +677,60 @@
             ${note ? `<div class="text-[10px] text-amber-700">${note}</div>` : ''}
             <div class="text-[10px] text-slate-400">⚠️ ការវិភាគស្វ័យប្រវត្តិពីចំណងជើងព័ត៌មាន មិនមែនជាយោបល់វិនិយោគ ឬការធានាទេ។ ទីផ្សារអាចផ្លាស់ប្តូរភ្លាមៗ។</div>`;
         }
+        /* ===== v14: multi-provider LLM (Gemini free / Groq free / Claude paid) ===== */
+        const CFGK = 'xau_ai_cfg_v1', PNAME = { gemini: 'Gemini (ឥតគិតថ្លៃ)', groq: 'Groq (ឥតគិតថ្លៃ)', claude: 'Claude' };
+        const cfg = () => { try { const c = JSON.parse(localStorage.getItem(CFGK) || 'null'); if (c && c.key) return c; const old = localStorage.getItem(AIK); if (old) return { prov: 'claude', key: old }; } catch (e) {} return { prov: 'gemini', key: '' }; };
+        const MK = 'xau_ai_models_v1'; let MC = {}; try { MC = JSON.parse(localStorage.getItem(MK) || '{}'); } catch (e) {}
+        const saveMC = () => { try { localStorage.setItem(MK, JSON.stringify(MC)); } catch (e) {} };
+        async function pickModel(prov, key) {
+          if (MC[prov]) return MC[prov];
+          let m = prov === 'gemini' ? 'gemini-2.5-flash' : prov === 'groq' ? 'llama-3.3-70b-versatile' : AIM;
+          try {
+            if (prov === 'gemini') {
+              const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(key) + '&pageSize=200', { signal: AbortSignal.timeout(12000) });
+              if (r.ok) { const j = await r.json(), ok = (j.models || []).filter(x => (x.supportedGenerationMethods || []).includes('generateContent')).map(x => x.name.replace('models/', '')).filter(n => /^gemini-[\d.]+-flash$/.test(n)).sort((a, b) => parseFloat(b.split('-')[1]) - parseFloat(a.split('-')[1])); if (ok.length) m = ok[0]; }
+            } else if (prov === 'groq') {
+              const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(12000) });
+              if (r.ok) { const j = await r.json(), ids = (j.data || []).map(x => x.id), pref = ids.find(i => /llama-3\.3-70b/.test(i)) || ids.find(i => /llama.*(70b|versatile)/.test(i)) || ids.find(i => /llama/.test(i) && !/guard|whisper/.test(i)); if (pref) m = pref; }
+            }
+          } catch (e) {}
+          MC[prov] = m; saveMC(); return m;
+        }
+        async function llm(system, user, wantJson = true) {
+          const c = cfg(); if (!c.key) throw new Error('no key'); const m = await pickModel(c.prov, c.key); let txt = '';
+          if (c.prov === 'gemini') {
+            const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + m + ':generateContent?key=' + encodeURIComponent(c.key), { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(45000), body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: Object.assign({ temperature: 0.3, maxOutputTokens: 2000 }, wantJson ? { responseMimeType: 'application/json' } : {}) }) });
+            if (!r.ok) { if (r.status === 404) { delete MC.gemini; saveMC(); } throw new Error('Gemini HTTP ' + r.status + (r.status === 403 || r.status === 400 ? ' (Key មិនត្រឹមត្រូវ/គណនីមិនមានសិទ្ធិឥតគិតថ្លៃ)' : r.status === 429 ? ' (លើសកូតាឥតគិតថ្លៃ សូមរង់ចាំ)' : '')); }
+            const j = await r.json(); txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+          } else if (c.prov === 'groq') {
+            const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + c.key }, signal: AbortSignal.timeout(45000), body: JSON.stringify(Object.assign({ model: m, temperature: 0.3, max_tokens: 2000, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }, wantJson ? { response_format: { type: 'json_object' } } : {})) });
+            if (!r.ok) { if (r.status === 404 || r.status === 400) { delete MC.groq; saveMC(); } throw new Error('Groq HTTP ' + r.status + (r.status === 401 ? ' (Key មិនត្រឹមត្រូវ)' : r.status === 429 ? ' (លើសកូតា សូមរង់ចាំ)' : '')); }
+            const j = await r.json(); txt = (((j.choices || [])[0] || {}).message || {}).content || '';
+          } else {
+            const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': c.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, signal: AbortSignal.timeout(60000), body: JSON.stringify({ model: m, max_tokens: 1800, system, messages: [{ role: 'user', content: user }] }) });
+            if (!r.ok) throw new Error('Claude HTTP ' + r.status); const j = await r.json(); txt = (j.content || []).filter(x => x.type === 'text').map(x => x.text).join('');
+          }
+          if (!wantJson) return txt; txt = txt.replace(/```json|```/g, '').trim(); return JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+        }
+        window.llmReady = () => !!cfg().key;
+        async function llmAnalysis() {
+          const cx = chartCtx(), now = Date.now(), payload = { price_usd_per_oz: cx.price, change_pct_today: cx.chg, ml_prob_up: cx.pUp, headlines: LV.slice(0, 10).map(o => ({ title: o.t, source: o.src, hours_ago: +((now - o.ts) / 36e5).toFixed(1), keyword_score: +o.sc.toFixed(2) })) };
+          const sys = 'អ្នកជាអ្នកវិភាគទីផ្សារមាស (XAU/USD)។ ផ្អែកលើចំណងជើងព័ត៌មានអន្តរជាតិ និងតម្លៃដែលផ្តល់ឱ្យ ចូរវិភាគទិសដៅមាសរយៈពេលខ្លី (ម៉ោង-ថ្ងៃ) និងកត្តាអនាគត។ ឆ្លើយជាភាសាខ្មែរទាំងអស់ ហើយឆ្លើយជា JSON តែមួយប៉ុណ្ណោះ ជាមួយ schema៖ {"dir":"bullish|bearish|neutral","conf":50-90,"summary":"3-4 ប្រយោគ","drivers":[{"name":"","dir":1,"why":""}],"bull":["3-4 ចំណុច"],"bear":["3-4 ចំណុច"],"watch":["3-4 ចំណុច"]} (dir ក្នុង drivers ជា 1, 0 ឬ -1)។ កុំបង្កើតតួលេខ ឬព្រឹត្តិការណ៍ដែលមិនមានក្នុងទិន្នន័យ។ ត្រូវបញ្ជាក់ភាពមិនប្រាកដប្រជា។ មិនមែនជាយោបល់វិនិយោគ។';
+          const a = await llm(sys, JSON.stringify(payload), true), c = cfg();
+          return { mode: PNAME[c.prov] || 'AI', dir: a.dir, conf: clamp(+a.conf || 60, 50, 92), summary: esc(a.summary || ''), drivers: (a.drivers || []).map(d => ({ name: esc(d.name), dir: +d.dir || 0, why: esc(d.why || '') })), bull: (a.bull || []).map(esc), bear: (a.bear || []).map(esc), watch: (a.watch || []).map(esc) };
+        }
         window.aiNewsRun = async force => {
-          if (aiBusy) return; const sig = LV.slice(0, 6).map(o => o.ts).join(','), key = (() => { try { return localStorage.getItem(AIK) || ''; } catch (e) { return ''; } })();
-          const local = localAnalysis(); if (!key) { renderAIN(local); aiSig = sig; return; }
-          if (!force && sig === aiSig && Date.now() - aiAt < 900000) return; aiBusy = true; renderAIN(local, '⏳ កំពុងសួរ Claude AI…');
-          try { const r = await claudeAnalysis(key); renderAIN(r); aiSig = sig; aiAt = Date.now(); } catch (e) { renderAIN(local, '⚠️ Claude AI មិនដំណើរការ (' + esc(e.message) + ') — បង្ហាញ Local AI ជំនួស។ ពិនិត្យ API Key / អ៊ីនធឺណិត។'); }
+          if (aiBusy) return; const sig = LV.slice(0, 6).map(o => o.ts).join(','), c = cfg(), local = localAnalysis();
+          if (!c.key) { renderAIN(local); aiSig = sig; return; }
+          if (!force && sig === aiSig && Date.now() - aiAt < 900000) return; aiBusy = true; renderAIN(local, '⏳ កំពុងសួរ ' + (PNAME[c.prov] || 'AI') + '…');
+          try { const r = await llmAnalysis(); renderAIN(r); aiSig = sig; aiAt = Date.now(); } catch (e) { renderAIN(local, '⚠️ ' + esc(PNAME[c.prov] || 'AI') + ' មិនដំណើរការ (' + esc(e.message) + ') — បង្ហាញ Local AI ជំនួស។'); }
           aiBusy = false;
         };
-        window.aiKeyToggle = () => { const b = $('ai-key-box'); b.classList.toggle('hidden'); try { $('ai-key-in').value = localStorage.getItem(AIK) || ''; } catch (e) {} };
-        window.aiKeySave = () => { const v = $('ai-key-in').value.trim(); try { v ? localStorage.setItem(AIK, v) : localStorage.removeItem(AIK); } catch (e) {} $('ai-key-box').classList.add('hidden'); aiSig = ''; aiNewsRun(true); };
-        window.aiKeyClear = () => { try { localStorage.removeItem(AIK); } catch (e) {} $('ai-key-in').value = ''; $('ai-key-box').classList.add('hidden'); aiSig = ''; aiNewsRun(true); };
+        const HINT = { gemini: '១) ចូល <b>aistudio.google.com/apikey</b> ដោយគណនី Google ➜ ២) ចុច "Create API key" ➜ ៣) ចម្លង Key (ចាប់ផ្តើមដោយ AIza…) មកបិទភ្ជាប់ខាងក្រោម។ មានកូតាឥតគិតថ្លៃ មិនត្រូវការកាតធនាគារ (អាចខុសគ្នាតាមគណនី/តំបន់)។', groq: '១) ចូល <b>console.groq.com/keys</b> ដោយ Google/Email ➜ ២) "Create API Key" ➜ ៣) ចម្លង Key (gsk_…) មកបិទភ្ជាប់។ មានកូតាឥតគិតថ្លៃ។ ភាសាខ្មែរអាចខ្សោយជាង Gemini។', claude: 'Key ពី console.anthropic.com (sk-ant-…) — គិតថ្លៃតាមការប្រើ។' };
+        window.aiProvChange = () => { const p = $('ai-prov').value; $('ai-key-hint').innerHTML = HINT[p]; $('ai-key-in').placeholder = p === 'gemini' ? 'AIza...' : p === 'groq' ? 'gsk_...' : 'sk-ant-...'; };
+        window.aiKeyToggle = () => { const b = $('ai-key-box'); b.classList.toggle('hidden'); const c = cfg(); $('ai-prov').value = c.prov; $('ai-key-in').value = c.key || ''; aiProvChange(); };
+        window.aiKeySave = () => { const v = $('ai-key-in').value.trim(), p = $('ai-prov').value; try { v ? localStorage.setItem(CFGK, JSON.stringify({ prov: p, key: v })) : localStorage.removeItem(CFGK); localStorage.removeItem(AIK); delete MC[p]; saveMC(); } catch (e) {} $('ai-key-box').classList.add('hidden'); aiSig = ''; aiNewsRun(true); };
+        window.aiKeyClear = () => { try { localStorage.removeItem(CFGK); localStorage.removeItem(AIK); } catch (e) {} $('ai-key-in').value = ''; $('ai-key-box').classList.add('hidden'); aiSig = ''; aiNewsRun(true); };
 
         /* --- main refresh --- */
         window.newsLive = async () => {
@@ -659,7 +753,7 @@
         window.addEventListener('load', () => {
           const cb = $('news-auto'); if (cb) cb.checked = auto;
           newsLive(); setInterval(() => { if (auto && !document.hidden) newsLive(); }, NEWS_EVERY); setInterval(tickNext, 1000);
-          setInterval(() => { if (LV.length && !aiBusy && !(localStorage.getItem(AIK))) aiNewsRun(false); }, 60000);
+          setInterval(() => { if (LV.length && !aiBusy && !llmReady()) aiNewsRun(false); }, 60000);
           document.addEventListener('visibilitychange', () => { if (!document.hidden && auto && nextAt && Date.now() > nextAt) newsLive(); });
         });
       })();
@@ -2860,94 +2954,80 @@ const GC_5M=[[29826960,433420,433460,433240,433280],[29826965,433260,433510,4331
   </script>
 
   <script>
-    /* ===== Online & Visitor Counter =====
-       - អ្នកចូលមើលសរុប / ថ្ងៃនេះ / Views : counterapi.dev (free, no key)
-       - អ្នកកំពុង Online : Firebase Realtime Database (REST heartbeat)
-         → ដាក់ URL របស់អ្នកក្នុង PRESENCE_DB ខាងក្រោម។ បើទុកទទេ នឹងរាប់តែ Tab ក្នុង Browser ដដែល (local)។ */
+    /* ===== Online & Visitor Counter (v14) =====
+       - Views / សរុប / ថ្ងៃនេះ : សាកល្បងសេវា counter ឥតគិតថ្លៃច្រើន (counterapi.dev → abacus → countapi) បើបរាជ័យទាំងអស់ ប្រើ "local" (រាប់ក្នុង Browser នេះ)
+       - Online : បើដាក់ PRESENCE_DB (Firebase) = ត្រឹមត្រូវ | បើទទេ = ប៉ាន់ស្មានតាម slot ៥ នាទីតាមរយៈ counter | បើ counter ទាំងអស់បរាជ័យ = រាប់ Tab ក្នុង Browser */
     (function () {
       const PRESENCE_DB = '';   // ឧ. 'https://your-project-default-rtdb.firebaseio.com'
       const NS = 'xau-huykeang-gold';
-      const API = 'https://api.counterapi.dev/v1/' + NS + '/';
-      const HEARTBEAT = 25000, TTL = 70000;
+      const HEARTBEAT = 25000, TTL = 70000, SLOT = 300000;
       const $ = id => document.getElementById(id);
       const fmt = n => (typeof n === 'number' && isFinite(n)) ? n.toLocaleString('en-US') : '–';
-      const ls = {
-        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-        set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-      };
-      const today = new Date().toISOString().slice(0, 10);
-
-      /* ---- Visitors (counterapi) ---- */
-      async function hit(name, increment) {
-        try {
-          const r = await fetch(API + name + (increment ? '/up' : '/'), { cache: 'no-store' });
-          if (!r.ok) throw 0;
-          const j = await r.json();
-          return typeof j.count === 'number' ? j.count : null;
-        } catch (e) { return null; }
+      const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+      const today = new Date().toISOString().slice(0, 10), diag = [];
+      async function J(url, pick) { const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error('HTTP ' + r.status); const v = +pick(await r.json()); if (!isFinite(v)) throw new Error('bad'); return v; }
+      const PROV = [
+        { n: 'counterapi', hit: k => J(`https://api.counterapi.dev/v1/${NS}/${k}/up`, j => j.count), get: k => J(`https://api.counterapi.dev/v1/${NS}/${k}/`, j => j.count) },
+        { n: 'abacus', hit: k => J(`https://abacus.jasoncameron.dev/hit/${NS}/${k}`, j => j.value), get: k => J(`https://abacus.jasoncameron.dev/get/${NS}/${k}`, j => j.value) },
+        { n: 'countapi', hit: k => J(`https://countapi.mileshilliard.com/api/v1/hit/${NS}-${k}`, j => j.value), get: k => J(`https://countapi.mileshilliard.com/api/v1/get/${NS}-${k}`, j => j.value) }
+      ];
+      let pref = +ls.get('vc_prov') || 0;
+      async function call(op, k) {
+        for (let i = 0; i < PROV.length; i++) { const idx = (pref + i) % PROV.length, p = PROV[idx]; try { const v = await p[op](k); if (idx !== pref) { pref = idx; ls.set('vc_prov', idx); } return v; } catch (e) { diag.push(p.n + ':' + (e.message || 'err')); } }
+        return null;
       }
+      const loc = (k, inc) => { const v = (+ls.get('vcl_' + k) || 0) + (inc ? 1 : 0); if (inc) ls.set('vcl_' + k, v); return v; };
       async function loadVisitors() {
-        const isNewDevice = !ls.get('vc_seen');
-        const isNewToday = ls.get('vc_day') !== today;
-        // Views: រាប់រាល់ពេលបើក | Total: រាប់ 1 ដងក្នុង 1 ឧបករណ៍ | Today: រាប់ 1 ដងក្នុង 1 ថ្ងៃ
-        const [views, total, day] = await Promise.all([
-          hit('views', true),
-          hit('visitors', isNewDevice),
-          hit('day-' + today, isNewToday)
-        ]);
-        if (isNewDevice && total !== null) ls.set('vc_seen', '1');
-        if (isNewToday && day !== null) ls.set('vc_day', today);
-        $('vc-views').textContent = fmt(views);
-        $('vc-total').textContent = fmt(total);
-        $('vc-today').textContent = fmt(day);
+        const isNewDevice = !ls.get('vc_seen'), isNewToday = ls.get('vc_day') !== today;
+        const [views, total, day] = await Promise.all([call('hit', 'views'), call(isNewDevice ? 'hit' : 'get', 'visitors'), call(isNewToday ? 'hit' : 'get', 'day-' + today)]);
+        if (isNewDevice && total !== null) ls.set('vc_seen', '1'); if (isNewToday && day !== null) ls.set('vc_day', today);
+        const remote = views !== null || total !== null || day !== null;
+        $('vc-views').textContent = fmt(views !== null ? views : loc('views', true));
+        $('vc-total').textContent = fmt(total !== null ? total : Math.max(1, loc('visitors', isNewDevice && !ls.get('vcl_seen')))); ls.set('vcl_seen', '1');
+        $('vc-today').textContent = fmt(day !== null ? day : loc('d' + today, isNewToday && ls.get('vcl_day') !== today)); ls.set('vcl_day', today);
+        const box = $('vc-box');
+        if (box) box.title = remote ? 'ចំនួនអ្នកកំពុង Online និងអ្នកចូលមើល (ទិន្នន័យពី ' + PROV[pref].n + ')' : 'ម៉ែត្រអនឡាញភ្ជាប់មិនបាន (' + [...new Set(diag)].join(', ') + ') — បង្ហាញតែចំនួនក្នុង Browser នេះ (local)';
+        if (!remote) { const s = document.createElement('sup'); s.className = 'text-[9px] text-amber-300 ml-0.5'; s.textContent = 'local'; $('vc-views').after(s); }
+        return remote;
       }
-
-      /* ---- Online now ---- */
+      let slotOK = false;
       const myId = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^a-zA-Z0-9]/g, '').slice(0, 20);
-
       function startLocalPresence() {
-        $('vc-local').classList.remove('hidden');
+        $('vc-local').classList.remove('hidden'); $('vc-local').textContent = 'local';
         if (!('BroadcastChannel' in window)) { $('vc-online').textContent = '1'; return; }
-        const bc = new BroadcastChannel('xau_presence');
-        const peers = new Map();
-        const render = () => {
-          const now = Date.now();
-          peers.forEach((t, k) => { if (now - t > TTL) peers.delete(k); });
-          $('vc-online').textContent = fmt(peers.size + 1);
-        };
+        const bc = new BroadcastChannel('xau_presence'), peers = new Map();
+        const render = () => { if (slotOK) return; const now = Date.now(); peers.forEach((t, k) => { if (now - t > TTL) peers.delete(k); }); $('vc-online').textContent = fmt(peers.size + 1); };
         bc.onmessage = e => { if (e.data && e.data.id !== myId) { if (e.data.bye) peers.delete(e.data.id); else peers.set(e.data.id, Date.now()); render(); } };
         const ping = () => { bc.postMessage({ id: myId }); render(); };
-        ping(); setInterval(ping, 10000);
-        addEventListener('pagehide', () => bc.postMessage({ id: myId, bye: 1 }));
+        ping(); setInterval(ping, 10000); addEventListener('pagehide', () => bc.postMessage({ id: myId, bye: 1 }));
       }
-
+      /* ប៉ាន់ស្មាន Online: អ្នកចូលមើលម្នាក់ៗ hit 1 ដង/slot (៥ នាទី) ➜ Online ≈ max(slot បច្ចុប្បន្ន, slot មុន) */
+      function startSlotPresence() {
+        const sl = () => Math.floor(Date.now() / SLOT);
+        async function beat() {
+          if (document.hidden) return; const cur = sl(); let c, p;
+          if (ls.get('vc_slot') !== String(cur)) { c = await call('hit', 'on-' + cur); if (c !== null) ls.set('vc_slot', String(cur)); } else c = await call('get', 'on-' + cur);
+          p = await call('get', 'on-' + (cur - 1));
+          if (c === null && p === null) { if (!$('vc-local').classList.contains('hidden')) return; startLocalPresence(); return; }
+          slotOK = true; $('vc-online').textContent = fmt(Math.max(c || 0, p || 0, 1)); const s = $('vc-local'); s.classList.remove('hidden'); s.textContent = '≈'; s.title = 'ប៉ាន់ស្មានចំនួនអ្នកសកម្មក្នុង ~៥ នាទីចុងក្រោយ (មិនមែន real-time ១០០%)';
+        }
+        beat(); setInterval(beat, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
+      }
       function startFirebasePresence() {
-        const base = PRESENCE_DB.replace(/\/+$/, '');
-        const me = base + '/presence/' + myId + '.json';
+        const base = PRESENCE_DB.replace(/\/+$/, ''), me = base + '/presence/' + myId + '.json';
         async function beat() {
           if (document.hidden) return;
           try {
-            const w = await fetch(me, { method: 'PUT', body: JSON.stringify({ t: { '.sv': 'timestamp' } }) });
-            const mine = await w.json();
-            const serverNow = mine && mine.t ? mine.t : Date.now();
-            const r = await fetch(base + '/presence.json', { cache: 'no-store' });
-            const all = (await r.json()) || {};
-            let n = 0;
-            Object.keys(all).forEach(k => {
-              const age = serverNow - (all[k] && all[k].t || 0);
-              if (age <= TTL) n++;
-              else if (age > TTL * 6) fetch(base + '/presence/' + k + '.json', { method: 'DELETE' }).catch(() => {}); // ล้างអ្នកចាស់ៗ
-            });
+            const w = await fetch(me, { method: 'PUT', body: JSON.stringify({ t: { '.sv': 'timestamp' } }) }), mine = await w.json(), serverNow = mine && mine.t ? mine.t : Date.now();
+            const r = await fetch(base + '/presence.json', { cache: 'no-store' }), all = (await r.json()) || {}; let n = 0;
+            Object.keys(all).forEach(k => { const age = serverNow - (all[k] && all[k].t || 0); if (age <= TTL) n++; else if (age > TTL * 6) fetch(base + '/presence/' + k + '.json', { method: 'DELETE' }).catch(() => {}); });
             $('vc-online').textContent = fmt(Math.max(n, 1));
           } catch (e) { $('vc-online').textContent = '–'; }
         }
-        beat(); setInterval(beat, HEARTBEAT);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
+        beat(); setInterval(beat, HEARTBEAT); document.addEventListener('visibilitychange', () => { if (!document.hidden) beat(); });
         addEventListener('pagehide', () => { try { fetch(me, { method: 'DELETE', keepalive: true }); } catch (e) {} });
       }
-
-      loadVisitors();
-      PRESENCE_DB ? startFirebasePresence() : startLocalPresence();
+      loadVisitors().then(remote => { PRESENCE_DB ? startFirebasePresence() : remote ? startSlotPresence() : startLocalPresence(); });
     })();
   </script>
 </body>

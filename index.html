@@ -129,6 +129,24 @@
     .pro-sw { width: 16px; height: 16px; border-radius: 50%; padding: 0 !important; border: 2px solid transparent !important; margin: 0 2px; }
     .pro-sw.on { border-color: #fff !important; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
     #lc-pro select { cursor: pointer; }
+  
+    /* ===== News modal: bigger Khmer text ===== */
+    #news-modal > div { max-width: min(900px, 96vw) !important; }
+    #news-md h3 { font-size: calc(24px * var(--fs)) !important; line-height: 1.65 !important; }
+    #news-md .p-5 > p { font-size: calc(16.5px * var(--fs)) !important; line-height: 1.95 !important; }
+    #news-md .p-5 > div { font-size: calc(15px * var(--fs)); line-height: 1.8; }
+    .art-sec { border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 18px; margin-top: 12px; background: rgba(255,255,255,.75); }
+    .art-h { font-weight: 800; font-size: calc(18px * var(--fs)); line-height: 1.6; margin-bottom: 6px; color: #0f172a; }
+    .art-p { font-size: calc(17px * var(--fs)); line-height: 2; color: #1e293b; margin: 6px 0; }
+    .art-ul { list-style: disc; padding-left: 22px; font-size: calc(17px * var(--fs)); line-height: 2; color: #1e293b; }
+    .art-ul li { margin: 4px 0; } .art-ul a { color: #0f766e; text-decoration: underline; }
+    .art-sm { font-size: calc(13px * var(--fs)); color: #64748b; line-height: 1.7; }
+    .art-blue { background: #eff6ff; border-color: #bfdbfe; } .art-indigo { background: #eef2ff; border-color: #c7d2fe; } .art-teal { background: #f0fdfa; border-color: #99f6e4; } .art-green { background: #ecfdf5; border-color: #a7f3d0; } .art-red { background: #fef2f2; border-color: #fecaca; }
+    .art-warn { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid #fcd34d; background: #fffbeb; color: #78350f; font-size: calc(15px * var(--fs)); line-height: 1.85; }
+    .art-gl { margin-top: 12px; } .art-gl b { color: #0f766e; font-size: calc(17.5px * var(--fs)); }
+    .art-chips { display: flex; flex-wrap: wrap; gap: 6px; } .art-chips span { font-family: 'JetBrains Mono', monospace; font-size: calc(14px * var(--fs)); background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 9px; padding: 3px 10px; }
+    .art-btn { width: 100%; margin-top: 12px; padding: 11px; border-radius: 12px; font-weight: 700; font-size: calc(16px * var(--fs)); border: 1px solid #5eead4; color: #115e59; background: #f0fdfa; }
+    .art-btn:hover { background: #ccfbf1; } #art-full { margin-top: 8px; max-height: 420px; overflow: auto; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -453,7 +471,7 @@
         <div id="news-live-box">
         <div id="news-live" class="grid md:grid-cols-2 gap-3"></div>
         </div>
-        <div id="news-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-md items-center justify-center p-4" onclick="if(event.target===this)newsClose()"><div class="bg-white/85 backdrop-blur-xl border border-white/70 rounded-2xl max-w-lg w-full max-h-[88vh] overflow-auto shadow-2xl"><div id="news-md"></div></div></div>
+        <div id="news-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/40 backdrop-blur-md items-center justify-center p-4" onclick="if(event.target===this)newsClose()"><div class="bg-white/85 backdrop-blur-xl border border-white/70 rounded-2xl w-full max-h-[90vh] overflow-auto shadow-2xl"><div id="news-md"></div></div></div>
         <div class="flex flex-wrap items-center gap-2 text-[11px]">
           <span class="text-slate-500">មើលព័ត៌មានថ្មីបំផុត៖</span>
           <a class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold" href="https://www.kitco.com/news" target="_blank" rel="noopener">Kitco</a>
@@ -573,14 +591,19 @@
           el.innerHTML = LV.length ? LV.slice(0, 8).map((o, i) => { const p = pill(o.sc); return `<article onclick="newsOpen(${i})" class="cursor-pointer border border-white/80 bg-white/55 backdrop-blur-md shadow-sm rounded-2xl p-3.5 flex flex-col gap-1.5 hover:bg-white/80 hover:shadow-md transition"><div class="flex items-center justify-between text-[10px] gap-2"><span class="bg-amber-500 text-slate-900 font-bold px-2 py-0.5 rounded-md">${esc(o.src || 'News')}</span><span class="font-mono text-slate-400 text-right">${o.d} • ${agoK(Date.now() - o.ts)}</span></div><span class="self-start text-[10px] font-bold px-2 py-0.5 rounded-full border ${p[1]}">${p[0]}</span><h4 class="font-bold text-sm text-slate-900 leading-snug">${o.km ? esc(o.km) : (o.kmFail ? esc(o.t) : '<span class="text-slate-400 font-normal">⏳ កំពុងបកប្រែជាខ្មែរ…</span>')}</h4><p class="text-[11px] text-slate-500 leading-snug">${esc(o.t)}</p>${o.th.length ? `<div class="flex flex-wrap gap-1">${o.th.map(k => `<span class="text-[9px] bg-teal-50 text-teal-700 border border-teal-200 rounded px-1.5 py-0.5">${THN[k]}</span>`).join('')}</div>` : ''}<span class="text-[11px] font-semibold text-amber-700 mt-auto">ចុចអានលម្អិត →</span></article>`; }).join('') : '<div class="text-xs text-slate-400 md:col-span-2">មិនមានព័ត៌មានទេ — ចុច ⟳ ម្តងទៀត</div>';
           paintSent();
         }
-        /* ===== v14: full-article reader (fetch → summary → Khmer) ===== */
+        /* ===== v15: full-article reader + long Khmer explainer ===== */
         let artTok = 0; const ART = {};
         const BOIL = /cookie|subscribe|sign up|sign in|log in|newsletter|advertisement|all rights reserved|privacy policy|terms of use|follow us|click here|read more|related:|©|copyright|skip to|share this|whatsapp|facebook|twitter|linkedin|download the app|disclaimer|by clicking/i;
         const STOP = new Set('the a an and or but of to in on at for from with by as is are was were be been it its this that these those has have had will would can could may might not no than then so if about after before over under into out up down more most also said says say per via amid while which who whom what when where how'.split(' '));
-        async function fetchArticle(url) {
-          let raw = '';
-          try { const r = await fetch('https://r.jina.ai/' + url, { signal: AbortSignal.timeout(22000), headers: { Accept: 'text/plain' } }); if (r.ok) raw = await r.text(); } catch (e) {}
-          let paras = raw ? cleanMd(raw) : [];
+        /* Google News redirect links: old-style ids contain the real URL in base64 */
+        function decodeGN(u) {
+          try { const m = u.match(/news\.google\.com\/(?:rss\/)?articles\/([^?/]+)/); if (!m) return u; const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), r = b.match(/https?:\/\/[^\x00-\x20"<>\\]+/); return r ? r[0] : u; } catch (e) { return u; }
+        }
+        async function readerFetch(url) {
+          try { const r = await fetch('https://r.jina.ai/' + url, { signal: AbortSignal.timeout(22000), headers: { Accept: 'text/plain' } }); if (r.ok) return await r.text(); } catch (e) {} return '';
+        }
+        async function fetchArticle(url0) {
+          const url = decodeGN(url0); let raw = await readerFetch(url), paras = raw ? cleanMd(raw) : [];
           if (paras.join(' ').length < 600) { try { const html = await getText(url), d = new DOMParser().parseFromString(html, 'text/html'); const p2 = [...d.querySelectorAll('article p, main p, p')].map(p => p.textContent.replace(/\s+/g, ' ').trim()).filter(t => t.length >= 70 && !BOIL.test(t)); if (p2.join(' ').length > paras.join(' ').length) paras = p2; } catch (e) {} }
           return dedupe(paras).slice(0, 40);
         }
@@ -590,49 +613,79 @@
           return t.split(/\n+/).map(l => l.replace(/\s+/g, ' ').trim()).filter(l => l.length >= 70 && /[.!?"”]$|[.!?]\s/.test(l) && !BOIL.test(l) && !/^(Title|URL Source|Published Time|Markdown Content):/i.test(l));
         }
         const sentsOf = paras => paras.join(' ').split(/(?<=[.!?])\s+(?=[A-Z$"“0-9])/).map(s => s.trim()).filter(s => s.length >= 45 && s.length <= 340);
-        function summarize(paras, title, n = 6) {
+        function summarize(paras, title, n = 8) {
           const S = sentsOf(paras); if (S.length <= n) return S;
-          const freq = {}; S.concat([title]).forEach(s => s.toLowerCase().match(/[a-z$%0-9.,]+/g).forEach(w => { w = w.replace(/[.,]+$/, ''); if (w.length > 2 && !STOP.has(w)) freq[w] = (freq[w] || 0) + 1; }));
+          const freq = {}; S.concat([title]).forEach(s => (s.toLowerCase().match(/[a-z$%0-9.,]+/g) || []).forEach(w => { w = w.replace(/[.,]+$/, ''); if (w.length > 2 && !STOP.has(w)) freq[w] = (freq[w] || 0) + 1; }));
           const tw = new Set((title.toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !STOP.has(w)));
           const sc = S.map((s, i) => { const ws = (s.toLowerCase().match(/[a-z$%0-9.,]+/g) || []).map(w => w.replace(/[.,]+$/, '')).filter(w => w.length > 2 && !STOP.has(w)); let v = ws.reduce((a, w) => a + (freq[w] || 0) + (tw.has(w) ? 3 : 0), 0) / Math.pow(ws.length || 1, 0.7); if (/\$\s?\d|\d+(\.\d+)?%|ounce|fed|dollar|yield|inflation|rate|central bank|etf|payroll|forecast|expect/i.test(s)) v *= 1.25; if (i < 3) v *= 1.3; return { s, i, v }; });
           return sc.sort((a, b) => b.v - a.v).slice(0, n).sort((a, b) => a.i - b.i).map(x => x.s);
         }
-        const figs = paras => { const t = paras.join(' '), a = new Set(); (t.match(/\$\s?\d[\d,]*(\.\d+)?(\s?(billion|million|trillion|bn|m))?|\d+(\.\d+)?\s?%|\d[\d,]*(\.\d+)?\s?(tonnes|tons|ounces?|oz)\b/gi) || []).forEach(x => { if (a.size < 8) a.add(x.trim().replace(/[,.]+$/, '')); }); return [...a]; };
-        const IMPACT = { fed: ['ការរំពឹង Fed តឹង/ដំឡើងអត្រា ធ្វើឱ្យមាស (មិនបង់ការប្រាក់) ថយទាក់ទាញ — ផ្ទុយទៅវិញ បើ Fed បន្ធូរ មាសនឹងចំណេញ', 'Fed'], usd: ['ដុល្លារ/ទិន្នផលសញ្ញាប័ណ្ណកើន ➜ មាសថ្លៃសម្រាប់អ្នកទិញរូបិយវត្ថុផ្សេង ហើយលុយហូរទៅទ្រព្យមានការប្រាក់; ធ្លាក់ចុះ ➜ ជួយមាស', 'ដុល្លារ'], inf: ['អតិផរណាជះឥទ្ធិពលពីរផ្លូវ៖ ជួយតម្រូវការមាសជាអាវការពារតម្លៃ តែអាចធ្វើឱ្យ Fed តឹងអត្រា (សង្កត់មាស)', 'អតិផរណា'], job: ['ទិន្នន័យការងារខ្លាំង ➜ Fed មានហេតុតឹងអត្រា (សង្កត់មាស); ទិន្នន័យខ្សោយ ➜ ជួយមាស', 'ការងារ'], geo: ['ភាពតានតឹងភូមិសាស្ត្រ/ពាណិជ្ជកម្មជំរុញតម្រូវការមាសជាទ្រព្យសុវត្ថិភាព (Safe-haven)', 'ភូមិសាស្ត្រ'], cb: ['ធនាគារកណ្តាល/ETF ទិញមាសបន្ត ជួយទ្រតម្លៃមាស; ការលក់ចេញ ➜ សង្កត់តម្លៃ', 'ធនាគារកណ្តាល'], tec: ['កម្រិតបច្ចេកទេសសំខាន់ (Support/Resistance) អាចធ្វើឱ្យតម្លៃប្រែប្រួលលឿននៅពេលទម្លុះ', 'បច្ចេកទេស'] };
+        const figs = paras => { const t = paras.join(' '), a = new Set(); (t.match(/\$\s?\d[\d,]*(\.\d+)?(\s?(billion|million|trillion|bn|m))?|\d+(\.\d+)?\s?%|\d[\d,]*(\.\d+)?\s?(tonnes|tons|ounces?|oz)\b/gi) || []).forEach(x => { if (a.size < 10) a.add(x.trim().replace(/[,.]+$/, '')); }); return [...a]; };
+
+        /* glossary: term → richer Khmer explanation (shown when the term appears in headline/article) */
+        const GLOSS = [
+          [/nonfarm|non-farm|payroll|\bnfp\b|employment report|jobs report|jobs data|unemployment|jobless/i, 'របាយការណ៍ការងារអាមេរិក (NFP)', 'Nonfarm Payrolls (NFP) គឺជាចំនួនការងារថ្មីក្រៅវិស័យកសិកម្មរបស់សហរដ្ឋអាមេរិក ដែលចេញផ្សាយរៀងរាល់ខែ (ភាគច្រើនថ្ងៃសុក្រដំបូងនៃខែ) ហើយជាទិន្នន័យមួយក្នុងចំណោមទិន្នន័យធំបំផុតដែលធ្វើឱ្យតម្លៃមាសរំញ័រខ្លាំង។ បើចំនួនការងារខ្លាំងជាងការរំពឹង សេដ្ឋកិច្ចអាមេរិកត្រូវបានគេមើលថាមាំ ➜ Fed មានហេតុផលរក្សា ឬដំឡើងអត្រាការប្រាក់ ➜ ដុល្លារមាំឡើង ➜ សង្កត់តម្លៃមាស។ បើខ្សោយជាងការរំពឹង ទីផ្សារនឹងរំពឹងថា Fed ត្រូវបន្ធូរអត្រា ➜ ជួយតម្លៃមាស។ ជាញឹកញាប់តម្លៃមាស "រង់ចាំ" មុនថ្ងៃចេញទិន្នន័យ ហើយលោតខ្លាំងភ្លាមៗពេលលទ្ធផលចេញ។'],
+          [/\bfed\b|federal reserve|fomc|powell|rate (hike|cut)s?|interest rates?|hike bets/i, 'Fed និងអត្រាការប្រាក់', 'Fed គឺធនាគារកណ្តាលអាមេរិក ដែលកំណត់អត្រាការប្រាក់គោល។ មាសមិនបង់ការប្រាក់ ឬភាគលាភ ដូច្នេះពេលអត្រាការប្រាក់ខ្ពស់ អ្នកវិនិយោគមានជម្រើសទ្រព្យមានផលជាង (សញ្ញាប័ណ្ណ, ប្រាក់បញ្ញើ) ធ្វើឱ្យមាសថយទាក់ទាញ។ ផ្ទុយទៅវិញ ពេល Fed បន្ធូរអត្រា ឬទីផ្សារគិតថានឹងបន្ធូរ ថ្លៃកាន់មាសថយចុះ ហើយមាសឡើង។ "Rate hike bets" មានន័យថាទីផ្សារភ្នាល់ថា Fed នឹងដំឡើងអត្រា ដែលជារឿយៗសង្កត់តម្លៃមាស។'],
+          [/dollar|\bdxy\b|\busd\b|greenback/i, 'ដុល្លារអាមេរិក (DXY)', 'មាសតម្លៃជាដុល្លារ ដូច្នេះពេលដុល្លារមាំឡើង មាសកាន់តែថ្លៃសម្រាប់អ្នកទិញដែលប្រើរូបិយវត្ថុផ្សេង (ដូចជា យ័រ, យ៉ែន, រៀល) ធ្វើឱ្យតម្រូវការថយ ហើយតម្លៃមាសមានទំនោរចុះ។ ពេលដុល្លារខ្សោយ មាសមានទំនោរឡើង។ អ្នកវិភាគតែងមើលសន្ទស្សន៍ដុល្លារ DXY ជាប់នឹងក្រាហ្វមាស ព្រោះវាជាទំនាក់ទំនងបញ្ច្រាសដ៏ពេញនិយម (មិនតែងតែត្រូវទេ)។'],
+          [/yield|treasur|\bus10y\b/i, 'ទិន្នផលសញ្ញាប័ណ្ណរតនាគារអាមេរិក', 'ទិន្នផល (Yield) សញ្ញាប័ណ្ណរតនាគារអាមេរិក ជាអត្រាចំណូលដែលអ្នកទិញសញ្ញាប័ណ្ណទទួលបាន។ ពេលទិន្នផលកើន (ជាពិសេស US10Y ក្រោយការកែសម្រួលអតិផរណា) សញ្ញាប័ណ្ណកាន់តែទាក់ទាញ ហើយលុយអាចហូរចេញពីមាស ➜ មាសសម្ពាធចុះ។ ទិន្នផលធ្លាក់ចុះជួយមាស។'],
+          [/inflation|\bcpi\b|\bpce\b|\bppi\b|consumer price/i, 'អតិផរណា (CPI / PCE)', 'អតិផរណាគឺអត្រាដែលតម្លៃទំនិញ និងសេវាកើនឡើង។ មាសជាទ្រព្យការពារតម្លៃប្រវត្តិសាស្ត្រ ដូច្នេះអតិផរណាខ្ពស់អាចជួយតម្រូវការមាស។ ប៉ុន្តែបើអតិផរណាខ្ពស់ជាងរំពឹង ទីផ្សារភ័យថា Fed នឹងតឹងអត្រាការប្រាក់ ដែលសង្កត់មាស — ដូច្នេះឥទ្ធិពលពិតអាស្រ័យលើប្រតិកម្មរបស់ Fed។ CPI និង PCE គឺរង្វាស់អតិផរណាសំខាន់ដែល Fed តាមដាន។'],
+          [/central bank|\bwgc\b|world gold council|reserves/i, 'ធនាគារកណ្តាលទិញមាស', 'ធនាគារកណ្តាលជាច្រើនទូទាំងពិភពលោក (ជាពិសេសក្នុងទ្វីបអាស៊ី) បន្តទិញមាសដើម្បីពិពិធកម្មទុនបម្រុង ឱ្យផុតពីការពឹងផ្អែកលើដុល្លារ។ ការទិញដ៏ធំ និងស្ថិរភាពបង្កើតតម្រូវការមូលដ្ឋានដ៏រឹងមាំ ជួយទ្រតម្លៃមាសពេលវាធ្លាក់ចុះ។ World Gold Council (WGC) ជាអង្គការដែលចេញរបាយការណ៍តម្រូវការមាសរៀងរាល់ត្រីមាស។'],
+          [/\betfs?\b|holdings|inflows?|outflows?/i, 'មូលនិធិ ETF មាស', 'ETF មាស (ដូចជា GLD) ឱ្យអ្នកវិនិយោគទិញលក់មាសតាមរយៈផ្សារភាគហ៊ុន។ ការហូរចូល (inflow) ETF បង្ហាញតម្រូវការវិនិយោគកើន ជួយតម្លៃឡើង ចំណែកការហូរចេញ (outflow) បង្ហាញអ្នកវិនិយោគលក់ ដែលសង្កត់តម្លៃ។'],
+          [/safe[- ]haven|geopolit|\bwar\b|conflict|tension|tariff|sanction|middle east|ukraine|iran|israel|china|trade/i, 'ទ្រព្យសុវត្ថិភាព និងភូមិសាស្ត្រនយោបាយ', 'ពេលមានសង្គ្រាម ភាពតានតឹងនយោបាយ ឬសង្គ្រាមពាណិជ្ជកម្ម អ្នកវិនិយោគខ្លាចហានិភ័យ ហើយរត់ទៅរកទ្រព្យសុវត្ថិភាព (Safe-haven) ដូចជាមាស ដែលជំរុញតម្លៃឡើង។ ប៉ុន្តែឥទ្ធិពលនេះអាចខ្លី ប្រសិនបើភាពតានតឹងធូរស្រាល ឬដុល្លារ (ក៏ជាទ្រព្យសុវត្ថិភាព) មាំជាងមាស។'],
+          [/opens? higher|rises?|rall(y|ies)|climbs?|jumps?|surges?|gains?|advances?/i, 'តម្លៃមាសឡើង (Price action)', 'ពេលមាស "បើកឡើង" ឬឡើងមុនរបាយការណ៍សំខាន់ ជាញឹកញាប់ជាការដាក់ទីតាំងជាមុនរបស់អ្នកជួញដូរ (positioning) ដោយរំពឹងថាទិន្នន័យនឹងល្អសម្រាប់មាស។ តែបើទិន្នន័យចេញផ្ទុយពីការរំពឹង ការឡើងមុននោះអាចត្រឡប់ចុះយ៉ាងលឿន — ដូច្នេះមិនគួរបន្តភ្លាមៗទៅតាមចលនាមុនទិន្នន័យទេ។'],
+          [/falls?|slides?|drops?|slumps?|tumbles?|declines?|lower|retreats?|slips?/i, 'តម្លៃមាសធ្លាក់ (Price action)', 'ការធ្លាក់ចុះអាចបណ្តាលមកពីដុល្លារមាំ ទិន្នផលកើន ការរំពឹង Fed តឹងអត្រា ឬការលក់យកចំណេញ។ ត្រូវមើលថាតើតម្លៃធ្លាក់ទម្លុះកម្រិត Support សំខាន់ឬអត់ ព្រោះការទម្លុះអាចនាំឱ្យមានការលក់បន្ថែមតាមក្បួនបច្ចេកទេស។'],
+          [/forecast|outlook|target|predict|expect|analysts?/i, 'ការព្យាករ និងការរំពឹង', 'ការព្យាករពីអ្នកវិភាគគ្រាន់តែជាការរំពឹង មិនមែនជាការធានាទេ ហើយតែងផ្លាស់ប្តូរភ្លាមៗតាមទិន្នន័យថ្មី។ គួរប្រៀបធៀបការព្យាករពីប្រភពច្រើន និងមើលសម្មតិកម្មដែលនៅពីក្រោយ (ឧ. Fed នឹងដំឡើងអត្រាឬអត់) ជាជាងមើលតែតួលេខគោលដៅ។'],
+          [/resistance|support|technical|breakout|\$\s?\d,?\d{3}/i, 'កម្រិត Support / Resistance', 'Support គឺកម្រិតតម្លៃដែលមាសធ្លាប់ឈប់ធ្លាក់ (អ្នកទិញចូលច្រើន) ចំណែក Resistance គឺកម្រិតដែលតម្លៃធ្លាប់ឈប់ឡើង (អ្នកលក់ចេញច្រើន)។ ពេលតម្លៃទម្លុះកម្រិតទាំងនេះ ជាញឹកញាប់មានចលនាលឿនបន្តទិសដៅដដែល។ អ្នកអាចគូរបន្ទាត់ទាំងនេះលើក្រាហ្វខាងលើដោយប្រើឧបករណ៍ H-Line ឬ S/R។']
+        ];
+        const SCEN = { bull: ['បើទិន្នន័យ/ព្រឹត្តិការណ៍ក្នុងព័ត៌មាននេះចេញក្នុងទិសដៅ "ជួយមាស" (ដុល្លារខ្សោយ, Fed បន្ធូរ, ហានិភ័យកើន) តម្លៃអាចបន្តឡើងឆ្ពោះទៅកម្រិត Resistance បន្ទាប់។', 'ប៉ុន្តែបើតម្លៃឡើងរួចហើយមុនទិន្នន័យ ត្រូវប្រយ័ត្នការ "លក់ពេលព័ត៌មានចេញ" (sell the news)។'], bear: ['បើទិន្នន័យ/ព្រឹត្តិការណ៍ក្នុងព័ត៌មាននេះចេញក្នុងទិសដៅ "សង្កត់មាស" (ដុល្លារមាំ, Fed តឹង, ទិន្នផលកើន) តម្លៃអាចធ្លាក់ទៅរកកម្រិត Support ជិតបំផុត។', 'ប៉ុន្តែបើតម្លៃធ្លាក់ច្រើនរួចហើយ ការលក់ហួសហេតុអាចនាំឱ្យមានការងើបឡើងវិញរយៈខ្លី (rebound)។'], neu: ['ព័ត៌មាននេះមិនបង្ហាញទិសដៅច្បាស់ ទីផ្សារអាចរង់ចាំទិន្នន័យសំខាន់បន្ទាប់ (NFP, CPI, សុន្ទរកថា Fed) មុនជ្រើសទិសដៅ។', 'ក្នុងស្ថានភាពនេះ តម្លៃតែងប្រែប្រួលក្នុងចន្លោះ (sideways) ដោយមានការរំញ័រមិនស្មើគ្នា។'] };
         async function trList(arr, onEach) { const out = new Array(arr.length); let i = 0; const w = async () => { while (i < arr.length) { const k = i++; try { out[k] = await trKm(arr[k]); } catch (e) { out[k] = null; } onEach && onEach(out); } }; await Promise.all([w(), w(), w()]); return out; }
+        const sec = (cls, h, body) => `<section class="art-sec ${cls}"><div class="art-h">${h}</div>${body}</section>`;
+
         window.newsOpen = async i => {
-          const o = LV[i], m = $('news-modal'), md = $('news-md'); if (!o) return; const tok = ++artTok;
-          const sk = o.sc > 0.2 ? 'bull' : o.sc < -0.2 ? 'bear' : 'neu';
+          const o = LV[i], m = $('news-modal'), md = $('news-md'); if (!o) return; const tok = ++artTok, sk = o.sc > 0.2 ? 'bull' : o.sc < -0.2 ? 'bear' : 'neu';
           md.innerHTML = modal(o.src || 'News', agoK(Date.now() - o.ts), sk, o.km || o.t, o.th.length ? 'ប្រធានបទទាក់ទង៖ ' + o.th.map(k => THN[k]).join(' • ') : '', [`<b>ចំណងជើងដើម (EN)៖</b> ${esc(o.t)}`], o.u, 'ការបកប្រែខ្មែរជាស្វ័យប្រវត្តិដោយម៉ាស៊ីន (អាចមិនសុក្រិត) • ស្លាកទំនោរគណនាតាមពាក្យគន្លឹះ — សូមអានប្រភពដើមដើម្បីផ្ទៀងផ្ទាត់');
-          const h3 = md.querySelector('h3'); h3.insertAdjacentHTML('afterend', '<div id="art-box" class="space-y-3"><div class="text-xs text-slate-500">⏳ កំពុងទាញអត្ថបទពេញ និងសង្ខេបជាខ្មែរ… (អាចចំណាយពេល ១០–៣០ វិនាទី)</div></div>');
+          md.querySelector('h3').insertAdjacentHTML('afterend', '<div id="art-box"><div class="art-p" style="color:#64748b">⏳ កំពុងទាញអត្ថបទពេញ និងរៀបចំការពន្យល់ជាខ្មែរ… (១០–៣០ វិនាទី)</div></div>');
           m.classList.remove('hidden'); m.classList.add('flex');
           const box = () => (artTok === tok ? $('art-box') : null);
-          let paras = ART[o.u]; if (!paras) { paras = await fetchArticle(o.u); ART[o.u] = paras; }
-          if (!box()) return;
-          const imp = (o.th || []).filter(k => IMPACT[k]).map(k => `<li><b>${IMPACT[k][1]}៖</b> ${IMPACT[k][0]}</li>`).join('');
-          const impHtml = imp ? `<div class="rounded-xl border border-teal-200 bg-teal-50/60 p-3"><div class="font-bold text-teal-800 text-[12px] mb-1">📊 ផលប៉ះពាល់ដែលអាចមានលើតម្លៃមាស</div><ul class="list-disc pl-4 space-y-1 text-[12px] text-slate-700">${imp}</ul><div class="text-[10px] text-slate-400 mt-1">ការពន្យល់ទូទៅតាមប្រធានបទ មិនមែនការព្យាករពិសេសសម្រាប់អត្ថបទនេះទេ</div></div>` : '';
-          if (paras.join(' ').length < 500) { box().innerHTML = `<div class="rounded-xl border border-amber-300 bg-amber-50 p-3 text-[12px] text-amber-900">⚠️ មិនអាចទាញអត្ថបទពេញបានទេ (គេហទំព័រការពារ/Paywall ឬបណ្តាញរារាំង)។ សូមចុច <b>អានអត្ថបទដើម</b> ឬ <b>Google Translate</b> ខាងក្រោម។</div>${impHtml}`; return; }
-          const fg = figs(paras), figHtml = fg.length ? `<div><div class="font-bold text-slate-700 text-[12px] mb-1">🔢 ចំនួនសំខាន់ៗក្នុងអត្ថបទ</div><div class="flex flex-wrap gap-1.5">${fg.map(x => `<span class="font-mono text-[11px] bg-slate-100 border border-slate-200 rounded-lg px-2 py-0.5">${esc(x)}</span>`).join('')}</div></div>` : '';
-          let sumHtml = '', mode = '';
+          let paras = ART[o.u]; if (!paras) { paras = await fetchArticle(o.u); ART[o.u] = paras; } ART.cur = paras; if (!box()) return;
+          const ok = paras.join(' ').length >= 500, text = (o.t + ' ' + (ok ? paras.slice(0, 8).join(' ') : '')), cx = chartCtx();
+          /* --- local sections (always shown) --- */
+          const gl = GLOSS.filter(g => g[0].test(text)).slice(0, 6);
+          const related = LV.filter((x, k) => k !== i && (x.th || []).some(t => (o.th || []).includes(t))).slice(0, 3);
+          const pl = sk === 'bull' ? 'ជំរុញតម្លៃមាសឡើង' : sk === 'bear' ? 'សង្កត់តម្លៃមាសចុះ' : 'មិនទាន់បង្ហាញទិសដៅច្បាស់';
+          const ov = `ព័ត៌មាននេះមកពី <b>${esc(o.src || 'ប្រភពអន្តរជាតិ')}</b> (${agoK(Date.now() - o.ts)})។ ចំណងជើងបកជាខ្មែរថា «${esc(o.km || o.t)}»។ តាមការវិភាគពាក្យគន្លឹះ ព័ត៌មាននេះមានទំនោរ <b>${pl}</b>។${o.th.length ? ' ប្រធានបទដែលពាក់ព័ន្ធមាន៖ ' + o.th.map(k => THN[k]).join(', ') + '។' : ''}${cx.price ? ` បច្ចុប្បន្នតម្លៃមាស XAU/USD នៅត្រឹម <b>$${cx.price.toLocaleString('en-US')}</b>${cx.chg !== null ? ` (${cx.chg >= 0 ? '+' : ''}${cx.chg}% ប្រៀបធៀបមុន)` : ''}។` : ''} ខាងក្រោមនេះជាការពន្យល់បរិបទ ពាក្យបច្ចេកទេស និងសេណារីយ៉ូ ដើម្បីជួយយល់ខ្លឹមសារឱ្យបានច្បាស់។`;
+          let html = '';
+          if (!ok) html += `<div class="art-warn">⚠️ មិនអាចទាញអត្ថបទពេញបានទេ (គេហទំព័រការពារ/Paywall ឬបណ្តាញរារាំង) — ខាងក្រោមជាការពន្យល់ពីចំណងជើង និងបរិបទទីផ្សារ។ ចុច <b>អានអត្ថបទដើម</b> ឬ <b>Google Translate</b> ដើម្បីអានទាំងមូល។</div>`;
+          html += sec('art-blue', '🧭 ទិដ្ឋភាពទូទៅ', `<p class="art-p">${ov}</p>`);
+          html += '<div id="art-ai"></div>';
+          if (ok) html += '<div id="art-sum-wrap"></div>';
+          if (ok) { const fg = figs(paras); if (fg.length) html += sec('', '🔢 ចំនួនសំខាន់ៗក្នុងអត្ថបទ', `<div class="art-chips">${fg.map(x => `<span>${esc(x)}</span>`).join('')}</div>`); }
+          if (gl.length) html += sec('art-teal', '📚 ពន្យល់ពាក្យ និងបរិបទ', gl.map(g => `<div class="art-gl"><b>${g[1]}</b><p class="art-p">${g[2]}</p></div>`).join(''));
+          html += sec(sk === 'bull' ? 'art-green' : sk === 'bear' ? 'art-red' : '', '🎯 សេណារីយ៉ូដែលអាចកើតមាន', `<ul class="art-ul">${SCEN[sk].map(x => `<li>${x}</li>`).join('')}</ul>`);
+          if (related.length) html += sec('', '🔗 ព័ត៌មានពាក់ព័ន្ធផ្សេងទៀត', `<ul class="art-ul">${related.map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.km || x.t)}</a> <span class="art-sm">(${esc(x.src || '')} • ${agoK(Date.now() - x.ts)})</span></li>`).join('')}</ul>`);
+          if (ok) html += `<div><button type="button" id="art-full-btn" onclick="artFull()" class="art-btn">📖 បកប្រែអត្ថបទពេញជាខ្មែរ</button><div id="art-full"></div></div>`;
+          html += '<div class="art-sm">⚠️ មាតិកាស្វ័យប្រវត្តិ (ពាក្យគន្លឹះ + ការបកប្រែដោយម៉ាស៊ីន) សម្រាប់ជួយយល់ប៉ុណ្ណោះ មិនមែនជាយោបល់វិនិយោគទេ។</div>';
+          box().innerHTML = html;
+          /* --- extractive summary → Khmer (when article is available) --- */
+          if (ok) { const sums = summarize(paras, o.t, 8), w = $('art-sum-wrap'); w.innerHTML = sec('art-indigo', '📝 សង្ខេបអត្ថបទជាខ្មែរ (ដកស្រង់ចំណុចសំខាន់ + បកដោយម៉ាស៊ីន)', `<ul id="art-sum" class="art-ul">${sums.map(s => `<li style="color:#94a3b8">⏳ ${esc(s.slice(0, 70))}…</li>`).join('')}</ul>`);
+            trList(sums, out => { const ul = $('art-sum'); if (!ul || artTok !== tok) return; ul.innerHTML = sums.map((s, k) => out[k] ? `<li>${esc(out[k])}<div class="art-sm">${esc(s)}</div></li>` : `<li>${esc(s)}</li>`).join(''); }); }
+          /* --- AI long explainer (if the user connected a free/paid key) --- */
           if (llmReady()) {
-            try { const a = await llm('អ្នកជួយសង្ខេបអត្ថបទព័ត៌មានហិរញ្ញវត្ថុ/មាស។ សរសេរជាភាសាខ្មែរងាយយល់ ជា JSON តែមួយ៖ {"summary":["៥-៧ ចំណុចសង្ខេបសំខាន់ៗតាមលំដាប់អត្ថបទ"],"impact":"ផលប៉ះពាល់លើតម្លៃមាស ២-៣ ប្រយោគ","caveat":"ចំណុចត្រូវប្រយ័ត្ន ១ ប្រយោគ"}។ ផ្អែកលើអត្ថបទប៉ុណ្ណោះ កុំបន្ថែមព័ត៌មានក្រៅ ហើយរក្សាតួលេខឱ្យត្រឹមត្រូវ។', 'ចំណងជើង: ' + o.t + '\n\nអត្ថបទ:\n' + paras.join('\n').slice(0, 9000), true);
-              if (!box()) return; mode = PNAME[cfg().prov] || 'AI';
-              sumHtml = `<div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3"><div class="font-bold text-indigo-800 text-[12px] mb-1">📝 សង្ខេបអត្ថបទ (ដោយ ${esc(mode)})</div><ul class="list-disc pl-4 space-y-1 text-[13px] text-slate-800 leading-relaxed">${(a.summary || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${a.impact ? `<div class="mt-2 text-[12px] text-slate-700"><b>📊 ផលប៉ះពាល់៖</b> ${esc(a.impact)}</div>` : ''}${a.caveat ? `<div class="mt-1 text-[11px] text-amber-700">⚠️ ${esc(a.caveat)}</div>` : ''}</div>`; box().innerHTML = sumHtml + figHtml + (a.impact ? '' : impHtml) + fullBtn(); return finish(tok, paras);
-            } catch (e) { /* fall through to free mode */ }
+            const ai = $('art-ai'); if (ai) ai.innerHTML = sec('art-indigo', '✨ AI ពន្យល់លម្អិត', '<p class="art-p" style="color:#64748b">⏳ កំពុងសរសេរ…</p>');
+            try {
+              const ctx = 'ចំណងជើង: ' + o.t + '\nប្រភព: ' + o.src + '\nតម្លៃមាស: ' + (cx.price || 'មិនដឹង') + ' (' + (cx.chg ?? '?') + '%)\nចំណងជើងពាក់ព័ន្ធ: ' + related.map(x => x.t).join(' | ') + (ok ? '\n\nអត្ថបទ:\n' + paras.join('\n').slice(0, 9000) : '\n\n(មិនមានអត្ថបទពេញ — ពន្យល់ពីចំណងជើង និងបរិបទប៉ុណ្ណោះ កុំបង្កើតតួលេខ ឬសម្រង់ដែលមិនមាន)');
+              const a = await llm('អ្នកជាអ្នកវិភាគមាស។ សរសេរការពន្យល់លម្អិតជាភាសាខ្មែរងាយយល់ (សរុបយ៉ាងតិច ២៥០ ពាក្យ) ជា JSON តែមួយ៖ {"overview":"ខ្លឹមសារព័ត៌មានជាអត្ថបទវែង ៤-៦ ប្រយោគ","background":"បរិបទ/ហេតុអ្វីសំខាន់ ៣-៤ ប្រយោគ","gold_impact":"ផលប៉ះពាល់លើតម្លៃមាស ៣-៤ ប្រយោគ","scenarios":["៣ ចំណុច"],"watch":["៣ ចំណុចត្រូវតាមដាន"]}។ ផ្អែកលើទិន្នន័យដែលផ្តល់ឱ្យប៉ុណ្ណោះ កុំបង្កើតតួលេខ ឬព្រឹត្តិការណ៍ ហើយបញ្ជាក់ភាពមិនប្រាកដប្រជា។', ctx, true);
+              if (!box() || !$('art-ai')) return; const L2 = x => (x || []).map(y => `<li>${esc(y)}</li>`).join('');
+              $('art-ai').innerHTML = sec('art-indigo', '✨ AI ពន្យល់លម្អិត (' + esc(PNAME[cfg().prov] || 'AI') + ')', `<p class="art-p">${esc(a.overview || '')}</p><p class="art-p">${esc(a.background || '')}</p><p class="art-p"><b>📊 ផលប៉ះពាល់លើមាស៖</b> ${esc(a.gold_impact || '')}</p><div class="art-sm" style="margin-top:6px"><b>សេណារីយ៉ូ</b></div><ul class="art-ul">${L2(a.scenarios)}</ul><div class="art-sm"><b>ត្រូវតាមដាន</b></div><ul class="art-ul">${L2(a.watch)}</ul>`);
+            } catch (e) { const ai = $('art-ai'); if (ai) ai.innerHTML = `<div class="art-sm" style="color:#b45309">⚠️ AI មិនដំណើរការ (${esc(e.message)}) — បង្ហាញការពន្យល់ក្នុង Browser ខាងក្រោមជំនួស។</div>`; }
           }
-          const sums = summarize(paras, o.t, 6);
-          box().innerHTML = `<div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3"><div class="font-bold text-indigo-800 text-[12px] mb-1">📝 សង្ខេបអត្ថបទ (ដកស្រង់ចំណុចសំខាន់ + បកដោយម៉ាស៊ីន)</div><ul id="art-sum" class="list-disc pl-4 space-y-1.5 text-[13px] text-slate-800 leading-relaxed">${sums.map(s => `<li class="text-slate-400">⏳ ${esc(s.slice(0, 60))}…</li>`).join('')}</ul></div>${figHtml}${impHtml}${fullBtn()}`;
-          finish(tok, paras);
-          trList(sums, out => { const ul = $('art-sum'); if (!ul || artTok !== tok) return; ul.innerHTML = sums.map((s, k) => out[k] ? `<li>${esc(out[k])}<div class="text-[10px] text-slate-400 mt-0.5">${esc(s)}</div></li>` : `<li class="text-slate-600">${esc(s)}</li>`).join(''); });
         };
-        const fullBtn = () => '<div><button type="button" id="art-full-btn" onclick="artFull()" class="w-full py-2 rounded-xl text-sm font-bold border border-teal-300 text-teal-800 bg-teal-50 hover:bg-teal-100">📖 បកប្រែអត្ថបទពេញជាខ្មែរ</button><div id="art-full" class="mt-2 space-y-2 text-[13px] text-slate-700 leading-relaxed max-h-80 overflow-auto"></div></div>';
-        const finish = (tok, paras) => { ART.cur = paras; };
         window.artFull = async () => {
-          const paras = (ART.cur || []).slice(0, 18), tok = artTok, btn = $('art-full-btn'), out = $('art-full'); if (!out) return; btn.disabled = true; btn.textContent = '⏳ កំពុងបកប្រែ…';
-          out.innerHTML = paras.map(p => `<p class="text-slate-400">⏳ ${esc(p.slice(0, 50))}…</p>`).join('');
+          const paras = (ART.cur || []).slice(0, 20), tok = artTok, btn = $('art-full-btn'), out = $('art-full'); if (!out) return; btn.disabled = true; btn.textContent = '⏳ កំពុងបកប្រែ…';
+          out.innerHTML = paras.map(p => `<p class="art-p" style="color:#94a3b8">⏳ ${esc(p.slice(0, 50))}…</p>`).join('');
           const chunks = paras.flatMap(p => p.length > 900 ? p.match(/.{1,850}(\s|$)/g) : [p]);
-          await trList(chunks, res => { const el = $('art-full'); if (!el || artTok !== tok) return; el.innerHTML = chunks.map((c, k) => `<p>${res[k] ? esc(res[k]) : '<span class="text-slate-500">' + esc(c) + '</span>'}</p>`).join(''); });
-          if ($('art-full-btn')) { $('art-full-btn').textContent = '✅ បកប្រែរួច (ដោយម៉ាស៊ីន — អាចមិនសុក្រិត)'; }
+          await trList(chunks, res => { const el = $('art-full'); if (!el || artTok !== tok) return; el.innerHTML = chunks.map((c, k) => `<p class="art-p">${res[k] ? esc(res[k]) : '<span style="color:#64748b">' + esc(c) + '</span>'}</p>`).join(''); });
+          if ($('art-full-btn')) $('art-full-btn').textContent = '✅ បកប្រែរួច (ដោយម៉ាស៊ីន — អាចមិនសុក្រិត)';
         };
         window.newsClose = () => { const m = $('news-modal'); m.classList.add('hidden'); m.classList.remove('flex'); };
         document.addEventListener('keydown', e => { if (e.key === 'Escape') newsClose(); });
